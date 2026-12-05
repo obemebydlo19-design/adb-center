@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+<title>ADB Center</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ─── SVG-спрайт иконок ─── -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.5A8 8 0 1 1 17.7 5.8"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 8.5a15 15 0 0 1 18 0"/><path d="M6.5 12.2a10 10 0 0 1 11 0"/><path d="M10 15.9a4.5 4.5 0 0 1 4 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.8 5.5h2.4"/><circle cx="12" cy="18.4" r=".7" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20h8M12 16.5V20"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.5 8.5h3l1.5-2h8l1.5 2h3v10a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18.5z"/><circle cx="12" cy="13" r="3.4"/></symbol>
+  <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.2a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.2"/><path d="M6.5 9.5 9.5 12l-3 2.5M12.5 15h5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2.4h7.5A1.5 1.5 0 0 1 20 10v7.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.5 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M13.5 3v5.5H18"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 8.5 5-4.5 5 4.5"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12"/><path d="m7 11.5 5 4.5 5-4.5"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.6"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6.5 7l.8 12.5A1.5 1.5 0 0 0 8.8 21h6.4a1.5 1.5 0 0 0 1.5-1.5L17.5 7M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2.5" y="7.5" width="16.5" height="9" rx="2.2"/><path d="M21.5 10.5v3"/><path d="M5.5 10.5h7v3h-7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-storage" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3.2"/><path d="M4 6v6c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2V6"/><path d="M4 12v6c0 1.8 3.6 3.2 8 3.2s8-1.4 8-3.2v-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 13.5h.01M11.5 13.5h.01M15 13.5h.01M8.5 16.6h7"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M15 9V5.5A2.5 2.5 0 0 0 12.5 3H5.5A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15H9"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14.5v4A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6h4"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.8 21 20H3z"/><path d="M12 9.5v5"/><circle cx="12" cy="17.4" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-mirror" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="13" height="10" rx="1.8"/><rect x="12.5" y="10.5" width="9" height="10" rx="1.8"/><path d="M8 20h3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3.5 11 8.5-7.5L20.5 11"/><path d="M6 9.5V20h12V9.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5"/><path d="m11 5-6 7 6 7"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.5 8.5 4.7L12 12.9 3.5 8.2z"/><path d="m3.5 12.6 8.5 4.7 8.5-4.7"/><path d="m3.5 16.9 8.5 4.7 8.5-4.7"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 4.2-1.5 5.5-1.5 5.5h15S18 13.2 18 9z"/><path d="M10 18.5a2.2 2.2 0 0 0 4 0"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/><rect x="9.2" y="9.2" width="5.6" height="5.6" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sun2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6"/><path d="M12 2v2M12 20v2M4 4l1.4 1.4M18.6 18.6 20 20M2 12h2M20 12h2M4 20l1.4-1.4M18.6 5.4 20 4"/></symbol>
+  <symbol id="i-usb" viewBox="0 0 24 24"><circle cx="12" cy="20" r="1.6"/><path d="M12 18.4V4"/><path d="m8.5 7.5 3.5-3.5 3.5 3.5"/><path d="M12 13 8 10.5"/><rect x="7" y="9.4" width="2" height="2" rx=".4" fill="currentColor" stroke="none"/><path d="m12 11 4-2.5"/><circle cx="16.4" cy="8.2" r="1.4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 3 5.5 13H11l-1 8 8.5-10H13z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 21h7M12 17.5V21"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 7.5-5 4.5 5 4.5M15.5 7.5l5 4.5-5 4.5"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.2" height="6.2" rx="1.2"/><rect x="14.3" y="3.5" width="6.2" height="6.2" rx="1.2"/><rect x="3.5" y="14.3" width="6.2" height="6.2" rx="1.2"/><path d="M14.5 14.5h2.4v2.4h-2.4zM18.2 18.2h2.3v2.3h-2.3zM14.5 18.2h2.4v2.3h-2.4z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7.5 18.5A4.5 4.5 0 0 1 7 9.6a5.8 5.8 0 0 1 11.3 1.1 3.9 3.9 0 0 1-.8 7.8z"/></symbol>
+</svg>
+
+<div class="app">
+
+  <!-- ─── Заголовок окна ─── -->
+  <header class="titlebar" id="titlebar">
+    <div class="tb-left">
+      <div class="brand-mark">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <linearGradient id="bm" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2ee6a8"/><stop offset="1" stop-color="#4f8cff"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#bm)" opacity=".16"/>
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="url(#bm)" stroke-width="1.6"/>
+          <rect x="10" y="8" width="9" height="16" rx="2.2" fill="none" stroke="url(#bm)" stroke-width="2"/>
+          <rect x="16" y="12" width="8" height="9" rx="1.8" fill="#0b0f14" stroke="url(#bm)" stroke-width="2"/>
+          <path d="M19 11.5V15" stroke="url(#bm)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <b>ADB Center</b>
+        <span>управление любым устройством</span>
+      </div>
+    </div>
+    <div class="tb-right no-drag">
+      <button class="tb-btn" id="btnTheme" title="Сменить тему"><svg class="icon"><use href="#i-moon"/></svg></button>
+      <span class="tb-sep"></span>
+      <button class="tb-btn win" id="btnMin" title="Свернуть"><svg viewBox="0 0 12 12" class="winicon"><path d="M2 6h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+      <button class="tb-btn win" id="btnMax" title="Развернуть"><svg viewBox="0 0 12 12" class="winicon"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+      <button class="tb-btn win close" id="btnClose" title="Закрыть"><svg viewBox="0 0 12 12" class="winicon"><path d="M2.6 2.6l6.8 6.8M9.4 2.6 2.6 9.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+    </div>
+  </header>
+
+  <div class="body">
+
+    <!-- ─── Сайдбар ─── -->
+    <aside class="sidebar">
+      <nav class="nav">
+        <button class="nav-item active" data-view="devices">
+          <svg class="icon"><use href="#i-phone"/></svg>
+          <span>Устройства</span>
+          <span class="nav-count" id="navCount">0</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg class="icon"><use href="#i-settings"/></svg>
+          <span>Настройки</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="tool-card">
+          <div class="tool-title">Инструменты</div>
+          <div class="tool-row"><span class="dot" id="toolAdbDot"></span><span>ADB</span><span class="tool-ver" id="toolAdbVer">—</span></div>
+          <div class="tool-row"><span class="dot" id="toolScrcpyDot"></span><span>scrcpy</span><span class="tool-ver" id="toolScrcpyVer">—</span></div>
+          <button class="link-btn" id="btnCheckTools">Проверить</button>
+        </div>
+        <div class="ver-line">v<span id="appVer">1.0.0</span> · <span id="platformName">—</span></div>
+      </div>
+    </aside>
+
+    <!-- ─── Основная область ─── -->
+    <main class="main">
+
+      <section class="view view-devices" id="view-devices">
+        <div class="view-head">
+          <div class="head-titles">
+            <h1>Устройства</h1>
+            <p class="sub" id="devicesSub">Ищу устройства по USB и Wi-Fi…</p>
+          </div>
+          <div class="head-actions">
+            <button class="btn ghost icon-only" id="btnRefresh" title="Обновить список (F5)"><svg class="icon"><use href="#i-refresh"/></svg></button>
+            <button class="btn ghost" id="btnMdns" title="Обнаружение через mDNS"><svg class="icon"><use href="#i-wifi"/></svg>Найти по Wi-Fi</button>
+            <button class="btn ghost" id="btnQr"><svg class="icon"><use href="#i-qr"/></svg>QR-код</button>
+            <button class="btn ghost" id="btnPair"><svg class="icon"><use href="#i-link"/></svg>Сопряжение</button>
+            <button class="btn primary" id="btnConnect"><svg class="icon"><use href="#i-plus"/></svg>Подключить по IP</button>
+          </div>
+        </div>
+
+        <div class="devices-grid" id="devicesGrid"></div>
+
+        <div class="empty" id="emptyState">
+          <div class="empty-art">
+            <svg viewBox="0 0 240 150" aria-hidden="true">
+              <defs>
+                <linearGradient id="eg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#2ee6a8" stop-opacity=".55"/>
+                  <stop offset="1" stop-color="#4f8cff" stop-opacity=".35"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="120" cy="132" rx="78" ry="10" fill="currentColor" opacity=".07"/>
+              <rect x="58" y="26" width="54" height="92" rx="10" fill="none" stroke="url(#eg)" stroke-width="2.4"/>
+              <rect x="70" y="40" width="30" height="46" rx="4" fill="url(#eg)" opacity=".25"/>
+              <circle cx="85" cy="104" r="3.4" fill="url(#eg)"/>
+              <rect x="132" y="46" width="66" height="42" rx="6" fill="none" stroke="url(#eg)" stroke-width="2.4"/>
+              <rect x="142" y="56" width="46" height="22" rx="3" fill="url(#eg)" opacity=".25"/>
+              <path d="M164 88v10M150 98h28" stroke="url(#eg)" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M118 76h10" stroke="url(#eg)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 4"/>
+              <circle cx="120" cy="66" r="22" fill="none" stroke="url(#eg)" stroke-width="1.2" opacity=".5"/>
+              <circle cx="120" cy="66" r="32" fill="none" stroke="url(#eg)" stroke-width="1" opacity=".28"/>
+            </svg>
+          </div>
+          <h2>Пока нет подключённых устройств</h2>
+          <p class="empty-sub">Подключите телефон, планшет, ТВ-приставку или эмулятор — по кабелю или по Wi-Fi. Управление идёт через ADB: экран, файлы, приложения, команды.</p>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-text"><b>Включите отладку</b><span>«Для разработчиков» → «Отладка по USB»</span></div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-text"><b>Подключите кабель</b><span>и подтвердите запрос отладки на устройстве</span></div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-text"><b>Или по Wi-Fi</b><span>Android 11+: «Отладка по Wi-Fi» → сопряжение по коду</span></div>
+            </div>
+          </div>
+          <div class="empty-actions">
+            <button class="btn primary" id="btnEmptyConnect"><svg class="icon"><use href="#i-plus"/></svg>Подключить по IP</button>
+            <button class="btn ghost" id="btnEmptyMdns"><svg class="icon"><use href="#i-wifi"/></svg>Найти по Wi-Fi</button>
+            <button class="btn ghost" id="btnEmptyPair"><svg class="icon"><use href="#i-link"/></svg>Сопряжение по коду</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Настройки ─── -->
+      <section class="view view-settings hidden" id="view-settings">
+        <div class="view-head">
+          <div class="head-titles">
+            <h1>Настройки</h1>
+            <p class="sub">Внешний вид, инструменты, зеркало и подключение</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+
+          <div class="card">
+            <div class="card-head"><svg class="icon"><use href="#i-sun2"/></svg><h3>Внешний вид</h3></div>
+            <div class="card-body">
+              <div class="row between">
+                <div class="row-text"><b>Тема интерфейса</b><span>Тёмная — для ТВ и вечера, светлая — для работы днём</span></div>
+                <div class="segmented" id="themeSeg">
+                  <button data-theme-value="dark"><svg class="icon"><use href="#i-moon"/></svg>Тёмная</button>
+                  <button data-theme-value="light"><svg class="icon"><use href="#i-sun"/></svg>Светлая</button>
+                </div>
+              </div>
+              <div class="row between">
+                <div class="row-text"><b>Показывать журнал снизу</b><span>Команды ADB и ответы устройств</span></div>
+                <label class="switch"><input type="checkbox" id="setLogsOpen" /><span class="slider"></span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><svg class="icon"><use href="#i-terminal"/></svg><h3>Инструменты ADB</h3></div>
+            <div class="card-body">
+              <div class="field">
+                <label>Путь к adb</label>
+                <input id="setAdbPath" type="text" placeholder="Автоматически (в комплекте / из PATH)" spellcheck="false" />
+              </div>
+              <div class="field">
+                <label>Путь к scrcpy</label>
+                <input id="setScrcpyPath" type="text" placeholder="Автоматически (в комплекте / из PATH)" spellcheck="false" />
+              </div>
+              <div class="tool-status-row">
+                <div class="tool-status"><span class="dot" id="setAdbDot"></span><span id="setAdbStatus">проверка…</span></div>
+                <div class="tool-status"><span class="dot" id="setScrcpyDot"></span><span id="setScrcpyStatus">проверка…</span></div>
+              </div>
+              <div class="row-actions">
+                <button class="btn ghost sm" id="btnCheckTools2"><svg class="icon"><use href="#i-refresh"/></svg>Проверить инструменты</button>
+                <button class="btn ghost sm" id="btnRestartAdb"><svg class="icon"><use href="#i-zap"/></svg>Перезапустить ADB-сервер</button>
+                <button class="btn ghost sm" id="btnToolsHint"><svg class="icon"><use href="#i-info"/></svg>Linux: как установить</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><svg class="icon"><use href="#i-mirror"/></svg><h3>Зеркало (scrcpy)</h3></div>
+            <div class="card-body two-col">
+              <div class="field"><label>Максимальный размер</label><input id="setMirrorSize" type="number" min="320" max="2560" step="16" /></div>
+              <div class="field"><label>Битрейт, Мбит/с</label><input id="setMirrorBitrate" type="number" min="1" max="60" step="1" /></div>
+              <div class="field"><label>Кадров в секунду</label><input id="setMirrorFps" type="number" min="15" max="120" step="5" /></div>
+              <div class="field"><label>Клавиатура и мышь</label>
+                <select id="setMirrorInput">
+                  <option value="uhid">UHID (рекомендуется)</option>
+                  <option value="sdk">SDK (нативный ввод)</option>
+                  <option value="aao">AAO (прошивка Android Auto)</option>
+                </select>
+              </div>
+              <div class="field"><label>Декодирование видео</label>
+                <select id="setMirrorHwdec">
+                  <option value="auto">Авто — аппаратное (быстрее)</option>
+                  <option value="disabled">Программное (если рябь/артефакты)</option>
+                </select>
+              </div>
+              <label class="check-row"><input type="checkbox" id="setMirrorNoAudio" /> Без звука</label>
+              <label class="check-row"><input type="checkbox" id="setMirrorAlwaysOnTop" /> Поверх всех окон</label>
+              <label class="check-row"><input type="checkbox" id="setMirrorStayAwake" /> Не гасить экран</label>
+              <label class="check-row"><input type="checkbox" id="setMirrorTurnOff" /> Гасить экран устройства</label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><svg class="icon"><use href="#i-wifi"/></svg><h3>Подключение</h3></div>
+            <div class="card-body">
+              <div class="row between">
+                <div class="row-text"><b>Автоподключение</b><span>При запуске пробовать известные Wi-Fi адреса</span></div>
+                <label class="switch"><input type="checkbox" id="setAutoReconnect" /><span class="slider"></span></label>
+              </div>
+              <div class="field">
+                <label>Интервал обновления списка, мс</label>
+                <input id="setRefreshMs" type="number" min="1000" max="15000" step="500" />
+              </div>
+              <div class="field">
+                <label>Папка для скриншотов и записей</label>
+                <input id="setShotDir" type="text" placeholder="Картинки/ADB Center" spellcheck="false" />
+              </div>
+              <div class="known-block">
+                <label>Известные Wi-Fi устройства</label>
+                <div id="knownList" class="known-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card about-card" id="privacyCard">
+            <div class="card-head"><svg class="icon"><use href="#i-lock"/></svg><h3>Приватность</h3></div>
+            <div class="card-body">
+              <div class="about-row"><span>Телеметрия и аналитика</span><b>нет</b></div>
+              <div class="about-row"><span>Аккаунты и вход</span><b>не требуются</b></div>
+              <div class="about-row"><span>Сетевые соединения</span><b>только 127.0.0.1</b></div>
+              <div class="about-row"><span>Данные устройства</span><b>остаются на этом ПК</b></div>
+              <div class="about-row"><span>Журналы и настройки</span><b class="path" id="privacyDataDir">—</b></div>
+              <div class="row-actions">
+                <button class="btn ghost sm" id="btnPrivacyOpen"><svg class="icon"><use href="#i-folder"/></svg>Открыть папку данных</button>
+                <button class="btn ghost sm" id="btnPrivacyClear"><svg class="icon"><use href="#i-trash"/></svg>Очистить журналы</button>
+              </div>
+              <p class="about-note">Программа не отправляет данные разработчику и не использует сторонние сервисы. Интерфейс общается только с локальным сервером на 127.0.0.1 по случайному токену доступа. ADB/scrcpy работают напрямую с вашим устройством. Системный компонент WebView2 (Microsoft Edge) имеет собственные настройки телеметрии Windows — приложение запускает его с отключённой фоновой сетью.</p>
+            </div>
+          </div>
+
+          <div class="card about-card">
+            <div class="card-head"><svg class="icon"><use href="#i-info"/></svg><h3>О приложении</h3></div>
+            <div class="card-body">
+              <div class="about-row"><span>Версия</span><b id="aboutVersion">—</b></div>
+              <div class="about-row"><span>Движок интерфейса</span><b id="aboutElectron">—</b></div>
+              <div class="about-row"><span>Платформа</span><b id="aboutPlatform">—</b></div>
+              <div class="about-row"><span>Данные приложения</span><b class="path" id="aboutUserData">—</b></div>
+              <div class="row-actions">
+                <button class="btn ghost sm" id="btnOpenUserData"><svg class="icon"><use href="#i-folder"/></svg>Открыть папку данных</button>
+                <button class="btn ghost sm" id="btnOpenShots"><svg class="icon"><use href="#i-camera"/></svg>Папка скриншотов</button>
+              </div>
+              <p class="about-note">Приложение не отправляет данные в интернет. Всё управление идёт локально через ADB. Иконки — собственные SVG, шрифты — системные.</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ─── Статусбар ─── -->
+  <footer class="statusbar">
+    <div class="sb-left">
+      <span class="dot ok" id="sbDot"></span>
+      <span id="sbText">Готово</span>
+    </div>
+    <div class="sb-right">
+      <button class="sb-btn" id="btnLogs"><svg class="icon"><use href="#i-terminal"/></svg>Журнал<span class="badge hidden" id="logBadge">0</span></button>
+      <span class="sb-sep"></span>
+      <span id="sbDevices">0 устройств</span>
+    </div>
+  </footer>
+
+  <!-- ─── Журнал ─── -->
+  <section class="logs" id="logsPanel">
+    <div class="logs-head">
+      <div class="logs-title"><svg class="icon"><use href="#i-terminal"/></svg>Журнал команд</div>
+      <div class="logs-actions">
+        <button class="icon-btn sm" id="btnLogsCopy" title="Копировать всё"><svg class="icon"><use href="#i-copy"/></svg></button>
+        <button class="icon-btn sm" id="btnLogsClear" title="Очистить"><svg class="icon"><use href="#i-trash"/></svg></button>
+        <button class="icon-btn sm" id="btnLogsClose" title="Свернуть"><svg class="icon"><use href="#i-chevron-up"/></svg></button>
+      </div>
+    </div>
+    <div class="logs-body" id="logsBody"></div>
+  </section>
+
+  <!-- ─── Панель устройства (drawer) ─── -->
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="dh-info">
+        <div class="dh-avatar" id="dhAvatar"><svg class="icon"><use href="#i-phone"/></svg></div>
+        <div class="dh-titles">
+          <div class="dh-name" id="dhName">Устройство</div>
+          <div class="dh-model" id="dhModel">—</div>
+        </div>
+      </div>
+      <div class="dh-actions">
+        <span class="dot" id="dhDot"></span>
+        <button class="btn primary sm" id="dhMirror"><svg class="icon"><use href="#i-mirror"/></svg>Зеркало</button>
+        <button class="icon-btn" id="dhClose" title="Закрыть (Esc)"><svg class="icon"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+
+    <div class="tabs" id="drawerTabs">
+      <button data-tab="overview" class="active">Обзор</button>
+      <button data-tab="apps">Приложения</button>
+      <button data-tab="gallery">Галерея</button>
+      <button data-tab="actions">Действия</button>
+      <button data-tab="terminal">Терминал</button>
+      <button data-tab="files">Файлы</button>
+      <button data-tab="tweaks">Твики</button>
+      <button data-tab="monitor">Мониторинг</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="pane" data-pane="overview">
+        <div class="quick-actions">
+          <button class="qa" data-quick="screenshot"><svg class="icon"><use href="#i-camera"/></svg><span>Скриншот</span></button>
+          <button class="qa" data-quick="record"><svg class="icon"><use href="#i-record"/></svg><span>Запись</span></button>
+          <button class="qa" data-quick="install"><svg class="icon"><use href="#i-apps"/></svg><span>APK / XAPK</span></button>
+          <button class="qa" data-quick="apps"><svg class="icon"><use href="#i-apps"/></svg><span>Приложения</span></button>
+          <button class="qa" data-quick="gallery"><svg class="icon"><use href="#i-camera"/></svg><span>Галерея</span></button>
+          <button class="qa" data-quick="wifi-adb"><svg class="icon"><use href="#i-wifi"/></svg><span>Wi-Fi ADB</span></button>
+          <button class="qa" data-quick="reboot"><svg class="icon"><use href="#i-refresh"/></svg><span>Перезагрузка</span></button>
+          <button class="qa" data-quick="screen"><svg class="icon"><use href="#i-power"/></svg><span>Экран</span></button>
+        </div>
+        <div class="info-grid" id="infoGrid"></div>
+        <div class="subsection">
+          <div class="subsection-title">Управление</div>
+          <div class="key-grid">
+            <button class="key-btn" data-key="3"><svg class="icon"><use href="#i-home"/></svg>Домой</button>
+            <button class="key-btn" data-key="4"><svg class="icon"><use href="#i-back"/></svg>Назад</button>
+            <button class="key-btn" data-key="187"><svg class="icon"><use href="#i-layers"/></svg>Недавние</button>
+            <button class="key-btn" data-key="85"><svg class="icon"><use href="#i-play"/></svg>Плей/пауза</button>
+            <button class="key-btn" data-key="24">Громкость +</button>
+            <button class="key-btn" data-key="25">Громкость −</button>
+            <button class="key-btn" data-key="26">Блокировка</button>
+            <button class="key-btn" data-key="164">Без звука</button>
+            <button class="key-btn" data-key="224">Разбудить</button>
+            <button class="key-btn" data-key="223">Погасить экран</button>
+          </div>
+        </div>
+        <div class="subsection">
+          <div class="subsection-title">Текст и ссылки</div>
+          <div class="inline-form">
+            <input type="text" id="quickTextInput" placeholder="Текст для ввода на устройстве" />
+            <button class="btn ghost sm" id="btnQuickText">Ввести</button>
+          </div>
+          <div class="inline-form">
+            <input type="text" id="quickUrlInput" placeholder="https://… открыть на устройстве" />
+            <button class="btn ghost sm" id="btnQuickUrl">Открыть</button>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="pane hidden" data-pane="apps">
+        <div class="apps-toolbar">
+          <div class="apps-search"><svg class="icon"><use href="#i-search"/></svg><input id="appsQuery" type="text" placeholder="Поиск приложения…" autocomplete="off" spellcheck="false" /></div>
+          <select id="appsFilter">
+            <option value="all">Все приложения</option>
+            <option value="user">Пользовательские</option>
+            <option value="system">Системные</option>
+            <option value="disabled">Отключённые</option>
+            <option value="enabled">Включённые</option>
+          </select>
+          <button class="icon-btn" id="appsRefresh" title="Обновить список"><svg class="icon"><use href="#i-refresh"/></svg></button>
+        </div>
+        <div class="apps-batch hidden" id="appsBatch">
+          <span id="appsSelectedCount">0 выбрано</span>
+          <button class="btn ghost sm" data-batch="disable">Отключить</button>
+          <button class="btn ghost sm" data-batch="enable">Включить</button>
+          <button class="btn ghost sm" data-batch="clear">Данные</button>
+          <button class="btn ghost sm danger" data-batch="uninstall">Удалить</button>
+          <button class="icon-btn" id="appsClearSel" title="Снять выделение"><svg class="icon"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="apps-sub">Найдено: <b id="appsCount">—</b> · отмечайте галочками для пакетных операций</div>
+        <div class="app-manager" id="appsManager"><div class="mdns-empty">Откройте устройство…</div></div>
+      </div>
+
+      <div class="pane hidden" data-pane="gallery">
+        <div class="files-toolbar">
+          <button class="icon-btn" id="galleryUp" title="Вверх"><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+          <input type="text" id="galleryPath" class="files-path" value="/sdcard/DCIM" spellcheck="false" />
+          <button class="icon-btn" id="galleryRefresh" title="Обновить"><svg class="icon"><use href="#i-refresh"/></svg></button>
+        </div>
+        <div class="gallery-chips">
+          <button class="gchip" data-gpath="/sdcard/DCIM/Camera">Камера</button>
+          <button class="gchip" data-gpath="/sdcard/DCIM/Screenshots">Скриншоты</button>
+          <button class="gchip" data-gpath="/sdcard/Pictures">Картинки</button>
+          <button class="gchip" data-gpath="/sdcard/Download">Загрузки</button>
+          <button class="gchip" data-gpath="/sdcard">SD-карта</button>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"><div class="mdns-empty">Откройте папку с изображениями</div></div>
+        <div class="term-hint">Нажмите на изображение, чтобы посмотреть его с компьютера.</div>
+      </div>
+
+      <div class="pane hidden" data-pane="actions">
+        <div class="subsection">
+          <div class="subsection-title">Настройки устройства</div>
+          <div class="action-list">
+            <button class="action-row" data-action="open-settings"><svg class="icon"><use href="#i-settings"/></svg><span><b>Настройки Android</b><small>Открыть системные настройки</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+            <button class="action-row" data-action="open-dev-settings"><svg class="icon"><use href="#i-code"/></svg><span><b>Для разработчиков</b><small>Отладка, анимации и т.д.</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+            <button class="action-row" data-action="open-wifi-settings"><svg class="icon"><use href="#i-wifi"/></svg><span><b>Настройки Wi-Fi</b><small>Сеть и отладка по Wi-Fi</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+            <button class="action-row" data-action="notifications"><svg class="icon"><use href="#i-bell"/></svg><span><b>Шторка уведомлений</b><small>Раскрыть уведомления</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+            <button class="action-row" data-action="rotate"><svg class="icon"><use href="#i-rotate"/></svg><span><b>Повернуть экран</b><small>Следующая ориентация</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+            <button class="action-row" data-action="dump-ui"><svg class="icon"><use href="#i-code"/></svg><span><b>Снимок иерархии UI</b><small>uiautomator dump — для отладки</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title">Питание</div>
+          <div class="action-list">
+            <button class="action-row" data-action="reboot"><svg class="icon"><use href="#i-refresh"/></svg><span><b>Перезагрузить</b><small>Обычная перезагрузка</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+            <button class="action-row" data-action="poweroff"><svg class="icon"><use href="#i-power"/></svg><span><b>Выключить</b><small>Питание устройства</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+            <button class="action-row" data-action="stayon"><svg class="icon"><use href="#i-zap"/></svg><span><b>Не гасить экран</b><small>svc power stayon true</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title">Приложения</div>
+          <div class="action-list">
+            <button class="action-row" data-action="apps"><svg class="icon"><use href="#i-apps"/></svg><span><b>Установленные приложения</b><small>Запуск и удаление</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+            <button class="action-row" data-action="install"><svg class="icon"><use href="#i-upload"/></svg><span><b>Установить APK / XAPK</b><small>APK, XAPK, APKS: сплиты и OBB — автоматически</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+            <button class="action-row" data-action="open-app-prompt"><svg class="icon"><use href="#i-play"/></svg><span><b>Запустить по пакету</b><small>Например com.android.settings</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title">Экран</div>
+          <div class="action-list">
+            <button class="action-row" data-action="screenshot"><svg class="icon"><use href="#i-camera"/></svg><span><b>Сделать скриншот</b><small>Сохранить в папку и буфер обмена</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+            <button class="action-row" data-action="record"><svg class="icon"><use href="#i-record"/></svg><span><b>Записать видео экрана</b><small>До 3 минут, mp4</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+            <button class="action-row" data-action="brightness"><svg class="icon"><use href="#i-sun2"/></svg><span><b>Яркость</b><small>Задать уровень 0–255</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane hidden" data-pane="terminal">
+        <div class="term-presets">
+          <select id="termPresets">
+            <option value="">Быстрые команды…</option>
+            <option value="getprop ro.product.model">Модель</option>
+            <option value="getprop ro.build.version.release">Версия Android</option>
+            <option value="wm size">Разрешение экрана</option>
+            <option value="dumpsys battery">Батарея</option>
+            <option value="df -h /data">Хранилище</option>
+            <option value="ip -4 addr show wlan0">IP-адрес Wi-Fi</option>
+            <option value="pm list packages -3">Сторонние приложения</option>
+            <option value="dumpsys activity activities | grep mResumedActivity">Активность на экране</option>
+            <option value="settings get global device_name">Имя устройства</option>
+          </select>
+        </div>
+        <div class="term-output" id="termOutput"></div>
+        <form class="term-form" id="termForm">
+          <span class="term-prompt">$</span>
+          <input id="termInput" type="text" placeholder="adb shell команда, например: getprop ro.product.model" autocomplete="off" spellcheck="false" />
+          <button class="btn primary sm" type="submit">Выполнить</button>
+        </form>
+        <div class="term-hint">Команда выполняется через <code>adb shell</code>. Ctrl+Enter — выполнить, ↑ — история.</div>
+      </div>
+
+
+      <div class="pane hidden" data-pane="tweaks">
+        <div class="tweak-group">
+          <div class="subsection-title">Экран</div>
+          <div class="tweak-row"><div class="tweak-label"><b>Разрешение</b><small>wm size, например 1920x1080</small></div>
+            <div class="tweak-controls"><input id="twSize" placeholder="1920x1080" spellcheck="false" />
+            <button class="btn ghost sm" data-tweak="size">Применить</button>
+            <button class="btn ghost sm" data-tweak="size-reset">Сброс</button></div></div>
+          <div class="tweak-row"><div class="tweak-label"><b>Плотность (DPI)</b><small>wm density, например 320</small></div>
+            <div class="tweak-controls"><input id="twDensity" type="number" placeholder="320" />
+            <button class="btn ghost sm" data-tweak="density">Применить</button>
+            <button class="btn ghost sm" data-tweak="density-reset">Сброс</button></div></div>
+          <div class="tweak-row"><div class="tweak-label"><b>Частота обновления</b><small>Гц, если экран поддерживает</small></div>
+            <div class="tweak-controls"><input id="twRefresh" type="number" placeholder="60" />
+            <button class="btn ghost sm" data-tweak="refresh">Применить</button></div></div>
+          <div class="tweak-row"><div class="tweak-label"><b>Тайм-аут экрана</b><small>секунды до сна</small></div>
+            <div class="tweak-controls"><input id="twTimeout" type="number" placeholder="300" />
+            <button class="btn ghost sm" data-tweak="timeout">Применить</button></div></div>
+        </div>
+
+        <div class="tweak-group">
+          <div class="subsection-title">Анимации</div>
+          <div class="segmented" id="twAnim">
+            <button data-anim="0">Выкл</button>
+            <button data-anim="0.5">0.5×</button>
+            <button data-anim="1" class="active">1×</button>
+            <button data-anim="1.5">1.5×</button>
+          </div>
+          <div class="term-hint">Скорость анимаций интерфейса устройства.</div>
+        </div>
+
+        <div class="tweak-group">
+          <div class="subsection-title">Система</div>
+          <label class="tweak-row toggle-row"><div class="tweak-label"><b>Тёмная тема</b><small>cmd uimode night</small></div><span class="switch"><input type="checkbox" data-tweakkey="dark" /><span class="slider"></span></span></label>
+          <label class="tweak-row toggle-row"><div class="tweak-label"><b>Wi-Fi</b><small>svc wifi</small></div><span class="switch"><input type="checkbox" data-tweakkey="wifi" /><span class="slider"></span></span></label>
+          <label class="tweak-row toggle-row"><div class="tweak-label"><b>Bluetooth</b><small>svc bluetooth</small></div><span class="switch"><input type="checkbox" data-tweakkey="bt" /><span class="slider"></span></span></label>
+          <label class="tweak-row toggle-row"><div class="tweak-label"><b>Авиарежим</b><small>cmd connectivity</small></div><span class="switch"><input type="checkbox" data-tweakkey="airplane" /><span class="slider"></span></span></label>
+        </div>
+
+        <div class="tweak-group">
+          <div class="subsection-title">Загрузка устройства</div>
+          <div class="action-list">
+            <button class="action-row" data-tweak-action="reboot"><svg class="icon"><use href="#i-refresh"/></svg><span><b>Перезагрузить</b><small>Обычная перезагрузка</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+            <button class="action-row" data-tweak-action="reboot-recovery"><svg class="icon"><use href="#i-warn"/></svg><span><b>Recovery</b><small>Перезагрузка в recovery</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+            <button class="action-row" data-tweak-action="reboot-bootloader"><svg class="icon"><use href="#i-code"/></svg><span><b>Bootloader / Fastboot</b><small>Для прошивки и разблокировки</small></span><svg class="icon chev"><use href="#i-chevron-right"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane hidden" data-pane="monitor">
+        <div class="monitor-head">
+          <div class="subsection-title" style="margin:0">Мониторинг устройства</div>
+          <button class="icon-btn" id="monitorRefresh" title="Обновить"><svg class="icon"><use href="#i-refresh"/></svg></button>
+        </div>
+        <div class="monitor-grid" id="monitorGrid"><div class="mdns-empty">Загрузка показателей…</div></div>
+        <div class="term-hint">Обновляется автоматически каждые 3 секунды, пока открыта эта вкладка.</div>
+      </div>
+      <div class="pane hidden" data-pane="files">
+        <div class="files-toolbar">
+          <button class="icon-btn" id="filesUp" title="Вверх"><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+          <button class="btn ghost sm" id="filesHome">/sdcard</button>
+          <input type="text" id="filesPath" class="files-path" spellcheck="false" />
+          <button class="icon-btn" id="filesRefresh" title="Обновить"><svg class="icon"><use href="#i-refresh"/></svg></button>
+        </div>
+        <div class="files-actions">
+          <button class="btn ghost sm" id="filesPush"><svg class="icon"><use href="#i-upload"/></svg>Отправить файлы</button>
+          <button class="btn ghost sm" id="filesPullDir"><svg class="icon"><use href="#i-download"/></svg>Скачать папку</button>
+          <button class="btn ghost sm" id="filesMkdir"><svg class="icon"><use href="#i-folder"/></svg>Новая папка</button>
+        </div>
+        <div class="files-list" id="filesList"></div>
+      </div>
+    </div>
+  </aside>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <div class="toasts" id="toasts"></div>
+  <div class="modal-layer" id="modalLayer"></div>
+</div>
+
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

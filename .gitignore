@@ -1,0 +1,49 @@
+# ---- Сборка и артефакты (не коммитим) ----
+dist/
+build/linux-app/
+build/win-app/
+shell/target/
+target/
+node_modules/
+
+# ---- Бинарники инструментов (скачиваются при сборке) ----
+tools/
+app/tools/
+*.exe
+*.dll
+*.apk
+*.xapk
+*.apks
+*.apkm
+!assets/*.png
+!assets/*.ico
+
+# ---- Временные файлы ----
+tmp/
+*.log
+*.zip
+*.tar.gz
+*.7z
+*.bin
+*.pma
+*.obb
+
+# ---- Пользовательские данные ----
+settings.json
+window.json
+port.txt
+token.txt
+/webview2/
+
+# ---- ОС и редакторы ----
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.user
+
+# ---- Окружение ----
+.env
+.env.*

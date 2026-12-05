@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  syntax:
+    name: Syntax check (JS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check server and helper modules
+        run: |
+          node --check server.js
+          node --check src/adb.js
+          node --check src/xapk.js
+          node --check src/zip.js
+          node --check ui/app.js
+          node --check ui/api.js
+      - name: Privacy check — no external endpoints in UI/server
+        run: |
+          set -e
+          if grep -RInE "https?://(?!127\.0\.0\.1|localhost)" --include='*.js' --include='*.html' ui server.js src 2>/dev/null | grep -vE "https?://127\.0\.0\.1|https?://localhost|localhost|example\.com|schema|dnd|blob:|data:"; then
+            echo "Найден внешний URL в коде приложения"; exit 1
+          fi
+          echo "Внешних URL не найдено"
+
+  rust:
+    name: Cargo check (shell)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: cargo check
+        working-directory: shell
+        run: cargo check --release

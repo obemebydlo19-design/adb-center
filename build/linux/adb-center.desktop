@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=ADB Center
+GenericName=Android Device Manager
+Comment=Управление Android-устройствами по ADB: зеркало экрана, файлы, приложения, терминал
+Comment[en]=Manage Android devices over ADB: screen mirror, files, apps, terminal
+Exec=/opt/adb-center/adb-center
+Icon=/opt/adb-center/app/assets/icon.png
+Terminal=false
+Categories=Utility;Development;
+Keywords=adb;android;scrcpy;debug;mirror;телефон;приставка;
+StartupWMClass=adb-center
+StartupNotify=true
