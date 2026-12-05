@@ -3,6 +3,13 @@
 **Универсальное приложение для управления Android-устройствами с компьютера по ADB.**
 Windows и Linux. Тёмная и светлая темы. Всё локально — ни облаков, ни аккаунтов.
 
+<p align="center">
+  <a href="https://github.com/obemebydlo19-design/adb-center/releases/latest"><img alt="Последний релиз" src="https://img.shields.io/github/v/release/obemebydlo19-design/adb-center?label=release&sort=semver&color=2ea043"/></a>
+  <a href="https://github.com/obemebydlo19-design/adb-center/releases/latest"><img alt="Скачать для Windows и Linux" src="https://img.shields.io/badge/download-Windows%20%7C%20Linux-2f81f7"/></a>
+</p>
+
+> **Скачать:** [страница релизов](https://github.com/obemebydlo19-design/adb-center/releases/latest) — установщик для Windows и архив для Linux.
+
 ![ADB Center — устройства](assets/screenshots/devices.png)
 
 ## Что умеет
@@ -54,7 +61,7 @@ Windows и Linux. Тёмная и светлая темы. Всё локальн
 
 ### Windows
 
-1. Запустите `ADB-Center-Setup-1.0.0.exe` (нужны права администратора — установка в `Program Files`).
+1. Скачайте со [страницы релизов](https://github.com/obemebydlo19-design/adb-center/releases/latest) `ADB-Center-Setup-1.3.1.exe` и запустите (нужны права администратора — установка в `Program Files`).
 2. Установщик создаст ярлыки в меню «Пуск» и на рабочем столе.
 3. `adb` и `scrcpy` уже внутри — ничего доустанавливать не нужно.
 
@@ -65,7 +72,7 @@ Windows и Linux. Тёмная и светлая темы. Всё локальн
 ### Linux
 
 ```bash
-tar xzf ADB-Center-linux-x64-1.0.0.tar.gz
+tar xzf ADB-Center-linux-x64-1.3.1.tar.gz
 cd linux-app
 bash install.sh
 ```
