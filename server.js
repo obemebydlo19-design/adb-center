@@ -14,6 +14,7 @@ const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 const { Adb, run } = require('./src/adb');
+const { AppMeta } = require('./src/appmeta');
 const installer = require('./src/xapk');
 
 const APP_DIR = __dirname;
@@ -180,6 +181,178 @@ function toast(kind, text, sub) {
 
 // ─── ADB ───
 const adb = new Adb({ toolsDir: toolsDir(), settings: () => loadSettings(), log });
+
+// ─── Метаданные приложений: человеческие названия и иконки ───
+// Кэш лежит в <dataDir>/appmeta, иконки отдаются отдельным бинарным эндпоинтом.
+const appMeta = new AppMeta({ dataDir: DATA_DIR, adb, rootDir: APP_DIR, log });
+
+/** Имя, безопасное для файловой системы (модель устройства, пакет, APK). */
+function safePathPart(value, fallback) {
+  const s = String(value || '')
+    .replace(/[\\/:*?"<>|\x00-\x1f]+/g, '_')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80);
+  return s || fallback || 'app';
+}
+
+/** Дата в формате ГГГГ-ММ-ДД (для папки экспорта). */
+function dateStamp(now) {
+  const d = now || new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+
+/**
+ * Экспорт установочных APK (base + splits) в «Загрузки/ADB Center/APK/<модель>-<дата>/<пакет>/».
+ * @returns {Promise<{ok:boolean, dir:string, items:Array<{pkg:string, files:string[], error:string}>, message?:string}>}
+ */
+async function exportApkPackages(serial, packages) {
+  const list = Array.from(new Set((packages || [])
+    .filter((p) => typeof p === 'string' && p.trim())
+    .map((p) => p.trim())));
+  if (!serial) return { ok: false, dir: '', items: [], message: 'Не выбрано устройство' };
+  if (!list.length) return { ok: false, dir: '', items: [], message: 'Не выбраны приложения' };
+
+  let model = '';
+  try {
+    const r = await adb.shell(serial, 'getprop ro.product.model', { timeout: 15000 });
+    model = String((r && r.stdout) || '').trim();
+  } catch (_) {}
+  if (!model) model = String(serial).split(':')[0];
+
+  const dir = path.join(downloadsDir(), 'APK', safePathPart(model, 'device') + '-' + dateStamp());
+  if (!ensureDirWritable(dir)) {
+    return { ok: false, dir: '', items: [], message: 'Не удалось создать папку для экспорта: ' + dir };
+  }
+
+  const items = [];
+  for (const pkg of list) {
+    const item = { pkg, files: [], error: '' };
+    try {
+      const res = await adb.shell(serial, 'pm path ' + pkg, { timeout: 25000 });
+      const apks = String((res && res.stdout) || '')
+        .split(/\r?\n/)
+        .map((l) => l.trim().replace(/^package:/, ''))
+        .filter(Boolean);
+      if (!apks.length) {
+        item.error = 'APK не найден на устройстве';
+      } else {
+        const destDir = path.join(dir, safePathPart(pkg, 'app'));
+        fs.mkdirSync(destDir, { recursive: true });
+        for (const apk of apks) {
+          const name = safePathPart(path.basename(apk), 'base.apk');
+          const dest = path.join(destDir, name);
+          const pull = await adb.pull(serial, apk, dest);
+          if (pull.ok && fs.existsSync(dest)) item.files.push(dest);
+          else item.error = pull.message || ('Не удалось скачать ' + name);
+        }
+      }
+    } catch (e) {
+      item.error = String((e && e.message) || e);
+    }
+    items.push(item);
+  }
+  const ok = items.length > 0 && items.every((i) => i.files.length > 0);
+  return { ok, dir, items };
+}
+
+// ─── Debloat: пресеты отключаемых пакетов ───
+// src/debloat.js пишется отдельно; пока файла нет — отвечаем пустым списком.
+function debloatModuleFile() {
+  return path.join(APP_DIR, 'src', 'debloat.js');
+}
+
+function normalizeDebloatEntry(raw, installedMap) {
+  const pkg = typeof raw === 'string'
+    ? raw
+    : String((raw && (raw.pkg || raw.package)) || '');
+  if (!pkg) return null;
+  const known = installedMap.get(pkg) || null;
+  const action = raw && raw.action === 'uninstall' ? 'uninstall' : 'disable';
+  return {
+    pkg,
+    title: String((raw && (raw.title || raw.name)) || (known && known.label) || pkg),
+    action,
+    risky: !!(raw && raw.risky === true),
+    installed: !!known,
+  };
+}
+
+function normalizeDebloatPreset(raw, installedMap) {
+  if (!raw || typeof raw !== 'object') return null;
+  const refs = Array.isArray(raw.packages)
+    ? raw.packages
+    : Array.isArray(raw.apps) ? raw.apps
+      : Array.isArray(raw.installed) ? raw.installed : [];
+  let packages = refs.map((r) => normalizeDebloatEntry(r, installedMap)).filter(Boolean);
+  if (!packages.length) return null;
+  // Модуль мог уже посчитать installed — уважаем это, но проверяем по факту.
+  const installed = packages
+    .filter((p) => p.installed)
+    .map((p) => ({ pkg: p.pkg, title: p.title, action: p.action, risky: p.risky }));
+  const level = raw.level === 'risky' ? 'risky' : 'safe';
+  return {
+    id: String(raw.id || raw.slug || ('preset-' + packages[0].pkg)).slice(0, 80),
+    title: String(raw.title || raw.name || raw.id || 'Пресет').slice(0, 120),
+    description: String(raw.description || raw.desc || '').slice(0, 2000),
+    level,
+    packages: packages.map((p) => ({
+      pkg: p.pkg, title: p.title, action: p.action, risky: p.risky, installed: p.installed,
+    })),
+    installed,
+    installedCount: installed.length,
+    totalCount: packages.length,
+  };
+}
+
+async function loadDebloatPresets(serial, apps) {
+  let mod;
+  try {
+    mod = require(debloatModuleFile());
+  } catch (e) {
+    if (e && e.code === 'MODULE_NOT_FOUND') return [];
+    throw e;
+  }
+  if (!mod) return [];
+  const installedMap = new Map((apps || []).map((a) => [a.pkg, a]));
+  const ctx = { serial, adb, apps: apps || [], installed: apps || [] };
+  let raw = null;
+
+  const accept = (v) => {
+    if (!v) return null;
+    if (Array.isArray(v)) return v;
+    if (Array.isArray(v.presets)) return v.presets;
+    if (Array.isArray(v.list)) return v.list;
+    return null;
+  };
+
+  if (typeof mod.getPresets === 'function') {
+    const fn = mod.getPresets;
+    const attempts = [];
+    if (fn.length >= 2) attempts.push(() => fn(serial, adb));
+    if (fn.length >= 1) attempts.push(() => fn(apps || []), () => fn(ctx));
+    else attempts.push(() => fn(ctx), () => fn());
+    for (const attempt of attempts) {
+      try {
+        const got = accept(await attempt());
+        if (got) { raw = got; break; }
+      } catch (_) { /* пробуем следующую сигнатуру */ }
+    }
+  } else if (typeof mod.buildPresets === 'function') {
+    for (const attempt of [() => mod.buildPresets(apps || []), () => mod.buildPresets(ctx), () => mod.buildPresets()]) {
+      try {
+        const got = accept(await attempt());
+        if (got) { raw = got; break; }
+      } catch (_) {}
+    }
+  }
+  if (!raw) {
+    raw = accept(mod.PRESETS) || accept(mod.presets) || accept(mod.DEBLOAT_PRESETS) ||
+      accept(mod.presetList) || accept(mod) || [];
+  }
+  return raw.map((p) => normalizeDebloatPreset(p, installedMap)).filter(Boolean);
+}
 
 const mirrors = new Map();
 const recorders = new Map();
@@ -779,6 +952,87 @@ async function handleApi(req, res, url) {
   if (p === '/api/device/app' && m === 'GET') {
     return sendJson(res, 200, await adb.appDetails(q.get('serial'), q.get('pkg')));
   }
+  // Человеческое имя, версия и признак иконки (данные из кэша приложения).
+  if (p === '/api/device/app-meta' && m === 'GET') {
+    try {
+      const serial = q.get('serial');
+      const pkg = q.get('pkg');
+      if (!serial || !pkg) return sendJson(res, 400, { ok: false, pkg: pkg || '', message: 'Нужны serial и pkg' });
+      const meta = await appMeta.getMeta(serial, pkg, { refresh: q.get('refresh') === '1' });
+      return sendJson(res, 200, {
+        ok: !!meta.ok,
+        pkg: meta.pkg || pkg,
+        label: meta.label || '',
+        versionName: meta.versionName || '',
+        versionCode: meta.versionCode || '',
+        hasIcon: !!meta.hasIcon,
+        cached: !!meta.cached,
+        message: meta.message || '',
+      });
+    } catch (e) {
+      return sendJson(res, 500, { ok: false, message: String((e && e.message) || e) });
+    }
+  }
+  // Бинарная иконка приложения: <img src="/api/device/app-icon?serial=…&pkg=…&token=…">.
+  if (p === '/api/device/app-icon' && m === 'GET') {
+    try {
+      const serial = q.get('serial');
+      const pkg = q.get('pkg');
+      if (!serial || !pkg) return sendJson(res, 400, { ok: false, message: 'Нужны serial и pkg' });
+      const icon = await appMeta.getIcon(serial, pkg);
+      if (!icon || !icon.buffer || !icon.buffer.length) {
+        return sendJson(res, 404, { ok: false, message: 'Иконка не найдена' });
+      }
+      res.writeHead(200, {
+        'Content-Type': icon.type || 'image/png',
+        'Content-Length': icon.buffer.length,
+        'Cache-Control': 'public, max-age=604800, immutable',
+      });
+      return res.end(icon.buffer);
+    } catch (e) {
+      return sendJson(res, 500, { ok: false, message: String((e && e.message) || e) });
+    }
+  }
+  // Пакетный экспорт APK (base + splits) в папку загрузок.
+  if (p === '/api/device/app-export' && m === 'POST') {
+    try {
+      const body = await readJson(req);
+      const list = Array.isArray(body.packages)
+        ? body.packages
+        : (body.pkg ? [body.pkg] : []);
+      const result = await exportApkPackages(body.serial, list);
+      if (result.ok) {
+        log({ level: 'ok', text: 'Экспорт APK: ' + result.items.length + ' прилож. → ' + result.dir });
+      } else if (result.message) {
+        log({ level: 'warn', text: 'Экспорт APK: ' + result.message });
+      }
+      return sendJson(res, 200, {
+        ok: !!result.ok,
+        dir: result.dir || '',
+        items: result.items || [],
+        message: result.message || '',
+      });
+    } catch (e) {
+      return sendJson(res, 500, { ok: false, message: String((e && e.message) || e) });
+    }
+  }
+  // Пресеты debloat (списки пакетов для отключения под конкретную прошивку).
+  if (p === '/api/device/debloat' && m === 'GET') {
+    try {
+      const serial = q.get('serial') || '';
+      let apps = [];
+      if (serial) {
+        try {
+          const detailed = await adb.packagesDetailed(serial);
+          apps = (detailed && detailed.apps) || [];
+        } catch (_) { apps = []; }
+      }
+      const presets = await loadDebloatPresets(serial, apps);
+      return sendJson(res, 200, { ok: true, presets });
+    } catch (e) {
+      return sendJson(res, 500, { ok: false, presets: [], message: String((e && e.message) || e) });
+    }
+  }
   if (p === '/api/device/app-action' && m === 'POST') {
     const body = await readJson(req);
     const serial = body.serial;
@@ -837,19 +1091,13 @@ async function handleApi(req, res, url) {
             break;
           }
           case 'export': {
-            const r = await adb.shell(serial, 'pm path ' + pkg);
-            const apks = (r.stdout || '').split('\n').map((l) => l.trim().replace(/^package:/, '')).filter(Boolean);
-            if (!apks.length) { message = 'APK не найден'; break; }
-            const outDir = path.join(downloadsDir(), 'APK');
-            ensureDirWritable(outDir);
-            const saved = [];
-            for (const apk of apks) {
-              const dest = path.join(outDir, pkg + '__' + path.basename(apk));
-              const pr = await adb.pull(serial, apk, dest);
-              if (pr.ok) saved.push(dest);
-            }
+            const exported = await exportApkPackages(serial, [pkg]);
+            const item = (exported.items || [])[0];
+            const saved = (item && item.files) || [];
             ok = saved.length > 0;
-            message = ok ? 'APK сохранён: ' + saved[0] : 'Не удалось скачать APK';
+            message = ok
+              ? 'APK сохранён: ' + saved[0]
+              : ((item && item.error) || exported.message || 'Не удалось скачать APK');
             if (saved.length) setTimeout(() => toast('ok', 'APK сохранён', saved[0]), 50);
             break;
           }

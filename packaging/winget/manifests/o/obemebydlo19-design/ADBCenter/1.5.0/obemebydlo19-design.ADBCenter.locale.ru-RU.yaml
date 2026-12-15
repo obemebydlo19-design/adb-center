@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.12.0.schema.json
+# Русская карточка пакета. Обязательные поля локали: PackageIdentifier,
+# PackageVersion, PackageLocale, Publisher, PackageName, License, ShortDescription,
+# ManifestType, ManifestVersion. Остальное — переводы полей из en-US.
+
+PackageIdentifier: obemebydlo19-design.ADBCenter
+PackageVersion: 1.5.0
+PackageLocale: ru-RU
+Publisher: ADB Center
+PublisherUrl: https://github.com/obemebydlo19-design/adb-center
+PublisherSupportUrl: https://github.com/obemebydlo19-design/adb-center/issues
+PrivacyUrl: https://github.com/obemebydlo19-design/adb-center/blob/main/PRIVACY.md
+Author: ADB Center
+PackageName: ADB Center
+PackageUrl: https://github.com/obemebydlo19-design/adb-center
+License: MIT
+LicenseUrl: https://github.com/obemebydlo19-design/adb-center/blob/main/LICENSE
+Copyright: Copyright (c) 2026 ADB Center
+ShortDescription: Управление Android-устройствами по ADB — зеркало экрана, файлы, приложения, debloat-пресеты и терминал в одном приложении.
+Description: |-
+  ADB Center — бесплатное приложение с открытым кодом (MIT) для управления Android-устройствами
+  по ADB: телефонами, планшетами, ТВ-приставками и эмуляторами. Всё работает локально на вашем
+  компьютере — без аккаунтов, телеметрии и облака.
+
+  Возможности:
+  - Подключение по USB и Wi-Fi, включая сопряжение по коду и QR-коду (Android 11+).
+  - Зеркало экрана и управление через scrcpy, скриншоты и запись экрана.
+  - Файловый менеджер, галерея, установка APK/XAPK (сплиты и OBB — автоматически).
+  - Менеджер приложений: названия и иконки, запуск/остановка, отключение и удаление,
+    очистка данных, экспорт APK.
+  - Debloat-пресеты для Samsung, Xiaomi, Google, Android TV и других вендоров.
+  - Мониторинг устройства, твики экрана/DPI/частоты, встроенный терминал ADB и журнал.
+  - Тёмная и светлая темы. ADB, scrcpy и Node.js уже входят в Windows-версию.
+
+  Требуется Microsoft Edge WebView2 Runtime (в Windows 11 он есть изначально, winget
+  установит его автоматически при необходимости). Для Linux — tar.gz, AUR или AppImage.
+ReleaseNotesUrl: https://github.com/obemebydlo19-design/adb-center/releases/tag/v1.5.0
+ManifestType: locale
+ManifestVersion: 1.12.0

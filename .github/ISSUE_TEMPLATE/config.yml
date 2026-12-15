@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Документация и FAQ / Documentation and FAQ
+    url: https://github.com/obemebydlo19-design/adb-center/blob/main/docs/FAQ.md
+    about: "Установка, SmartScreen, WebView2, сопряжение по Wi-Fi, unauthorized, Linux — ответы здесь / Installation, security warnings, pairing and troubleshooting."
+  - name: Последний релиз / Latest release
+    url: https://github.com/obemebydlo19-design/adb-center/releases/latest
+    about: "Скачать установщик, portable ZIP или Linux-архив, а также SHA256SUMS.txt / Download the installer, portable ZIP or Linux tarball and verify checksums."
+  - name: Уязвимость / Security vulnerability
+    url: https://github.com/obemebydlo19-design/adb-center/security/advisories/new
+    about: "Приватный отчёт об уязвимости — не публикуйте эксплойты в issue / Report vulnerabilities privately, do not post exploits publicly."

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.12.0.schema.json
+# Карточка пакета (язык по умолчанию). По ней winget строит `winget show`.
+# Поля, которые должен знать каждый пользователь, — здесь; русская карточка
+# в *.locale.ru-RU.yaml не дублирует все поля, только переведённые.
+
+PackageIdentifier: obemebydlo19-design.ADBCenter
+PackageVersion: 1.5.0
+PackageLocale: en-US
+Publisher: ADB Center
+PublisherUrl: https://github.com/obemebydlo19-design/adb-center
+PublisherSupportUrl: https://github.com/obemebydlo19-design/adb-center/issues
+PrivacyUrl: https://github.com/obemebydlo19-design/adb-center/blob/main/PRIVACY.md
+Author: ADB Center
+PackageName: ADB Center
+PackageUrl: https://github.com/obemebydlo19-design/adb-center
+License: MIT
+LicenseUrl: https://github.com/obemebydlo19-design/adb-center/blob/main/LICENSE
+Copyright: Copyright (c) 2026 ADB Center
+ShortDescription: Manage Android phones, tablets and TV boxes over ADB — screen mirroring, files, apps, debloat presets and a terminal in one desktop app.
+Description: |-
+  ADB Center is a free, open-source (MIT) desktop app for managing Android devices over ADB:
+  phones, tablets, TV boxes and emulators. Everything runs locally on your computer — no
+  accounts, no telemetry, no cloud.
+
+  Features:
+  - Connect over USB or Wi-Fi, including Android 11+ wireless pairing by code and QR.
+  - Screen mirroring and control via scrcpy; screenshots and screen recording.
+  - File manager, gallery, APK/XAPK installer (splits and OBB handled automatically).
+  - App manager: app names and icons, launch/stop, disable/uninstall, clear data, export APK.
+  - Debloat presets for Samsung, Xiaomi, Google, Android TV and other vendors.
+  - Device monitor, display/DPI/refresh-rate tweaks, built-in ADB terminal and log.
+  - Dark and light themes. ADB, scrcpy and Node.js are bundled with the Windows build.
+
+  Requires Microsoft Edge WebView2 Runtime (installed by default on Windows 11; winget
+  installs it automatically if missing). Linux users can install from the release tarball,
+  AUR or AppImage.
+Moniker: adb-center
+Tags:
+- adb
+- android
+- android-tv
+- scrcpy
+- screen-mirroring
+- device-manager
+- app-manager
+- file-manager
+- debloat
+- terminal
+- developer-tools
+- usb
+- wifi
+- portable
+ReleaseNotesUrl: https://github.com/obemebydlo19-design/adb-center/releases/tag/v1.5.0
+ManifestType: defaultLocale
+ManifestVersion: 1.12.0

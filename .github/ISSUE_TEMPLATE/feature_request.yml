@@ -1,0 +1,98 @@
+name: Feature request / Предложение
+description: Suggest a new feature or improvement / Предложить новую возможность или улучшение (RU/EN)
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **RU** Перед предложением загляните в [роадмап](https://github.com/obemebydlo19-design/adb-center/blob/main/docs/ROADMAP.md) — возможно,
+        идея уже в планах. Опишите **задачу**, а не только готовое решение: так проще найти
+        лучший способ.
+        **EN** Please check the [roadmap](https://github.com/obemebydlo19-design/adb-center/blob/main/docs/ROADMAP.md) first. Describe the problem you
+        want to solve, not only the implementation you have in mind.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Какую задачу это решает
+      description: |
+        RU: Что неудобно или невозможно сейчас? Для кого и в каком сценарии?
+        EN: What is hard or impossible today, and in which scenario?
+      placeholder: |
+        RU: Каждый раз перед сбросом телефона приходится вручную скачивать APK по одному.
+        EN: Before a factory reset I have to export APKs one by one.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution / Предлагаемое решение
+      description: |
+        RU: Как вы это видите в интерфейсе? Можно эскиз или описание шагов.
+        EN: How should it look in the UI? Steps or a mockup are welcome.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives / Альтернативы
+      description: |
+        RU: Чем вы обходитесь сейчас (другие инструменты, adb-команды)?
+        EN: What do you use as a workaround today (other tools, adb commands)?
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / Область
+      options:
+        - UI / interface / Интерфейс
+        - Device connection / Подключение устройства
+        - Screen mirroring / Зеркало экрана
+        - App manager / Менеджер приложений
+        - Installer (APK/XAPK) / Установка пакетов
+        - Files and gallery / Файлы и галерея
+        - Monitoring, tweaks, actions / Мониторинг, твики, действия
+        - Terminal and logs / Терминал и журналы
+        - Packaging, installer, Linux / Упаковка, установщик, Linux
+        - Documentation / Документация
+        - Other / Другое
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform / Платформа
+      options:
+        - Both Windows and Linux / Обе платформы
+        - Windows only / Только Windows
+        - Linux only / Только Linux
+        - macOS (not supported yet) / macOS (пока не поддерживается)
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context / Дополнительно
+      description: |
+        RU: Устройства и прошивки, на которых это актуально, ссылки, примеры у других
+        инструментов.
+        EN: Devices/ROMs where it matters, links, examples from other tools.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting / Перед отправкой
+      options:
+        - label: I checked the roadmap and existing issues / Я проверил роадмап и существующие issues
+          required: true
+        - label: The proposal is local-first (no cloud, no telemetry) / Предложение не требует облака и телеметрии
+          required: true

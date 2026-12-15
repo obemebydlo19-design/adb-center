@@ -10,6 +10,7 @@ ADB Center распространяется по лицензии **MIT** (см.
 | **Node.js** | 24.x | MIT | OpenJS Foundation | https://nodejs.org |
 | **Android SDK Platform-Tools / adb** | 37.0.3 | Apache License 2.0 | Google LLC | https://developer.android.com/studio/releases/platform-tools |
 | **scrcpy** (+ scrcpy-server) | 5.0.1 | Apache License 2.0 | Genymobile / Simon Ser | https://github.com/Genymobile/scrcpy |
+| **aapt2** | 8.6.1 | Apache License 2.0 | Google LLC | https://developer.android.com/studio/command-line/aapt2 (Maven: `com.android.tools.build:aapt2`) |
 | **WebView2 Runtime** | системный | Условия Microsoft | Microsoft Corporation | Уже установлен в Windows 10/11 (системный компонент, не входит в установщик) |
 
 Тексты лицензий поставляются вместе с приложением:
@@ -17,6 +18,7 @@ ADB Center распространяется по лицензии **MIT** (см.
 - `node/LICENSE` — лицензия Node.js;
 - `app/tools/platform-tools/NOTICE.txt` — NOTICE для platform-tools (Apache 2.0);
 - `app/tools/scrcpy/LICENSE.txt` — лицензия scrcpy (Apache 2.0);
+- `app/tools/aapt2/NOTICE` — NOTICE для aapt2 (Apache 2.0);
 - `LICENSE.txt` — лицензия MIT самого приложения.
 
 ## Товарные знаки

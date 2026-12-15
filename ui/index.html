@@ -420,8 +420,16 @@
 
 
       <div class="pane hidden" data-pane="apps">
+        <div class="debloat-panel hidden" id="debloatPanel">
+          <div class="debloat-head">
+            <svg class="icon"><use href="#i-zap"/></svg>
+            <b>Оптимизация</b>
+            <span class="debloat-sub">Готовые наборы приложений, которые можно отключить без вреда для прошивки.</span>
+          </div>
+          <div class="debloat-chips" id="debloatChips"></div>
+        </div>
         <div class="apps-toolbar">
-          <div class="apps-search"><svg class="icon"><use href="#i-search"/></svg><input id="appsQuery" type="text" placeholder="Поиск приложения…" autocomplete="off" spellcheck="false" /></div>
+          <div class="apps-search"><svg class="icon"><use href="#i-search"/></svg><input id="appsQuery" type="text" placeholder="Поиск по названию или пакету…" autocomplete="off" spellcheck="false" /></div>
           <select id="appsFilter">
             <option value="all">Все приложения</option>
             <option value="user">Пользовательские</option>
@@ -430,12 +438,18 @@
             <option value="enabled">Включённые</option>
           </select>
           <button class="icon-btn" id="appsRefresh" title="Обновить список"><svg class="icon"><use href="#i-refresh"/></svg></button>
+          <button class="btn ghost sm" id="appsMetaLoad" title="Загрузить названия и иконки для всех приложений"><svg class="icon"><use href="#i-download"/></svg><span>Загрузить названия</span></button>
+        </div>
+        <div class="apps-meta-bar">
+          <label class="apps-auto"><input type="checkbox" id="appsMetaAuto" checked /><span>Загружать иконки и названия</span></label>
+          <span class="apps-meta-progress" id="appsMetaProgress"></span>
         </div>
         <div class="apps-batch hidden" id="appsBatch">
           <span id="appsSelectedCount">0 выбрано</span>
           <button class="btn ghost sm" data-batch="disable">Отключить</button>
           <button class="btn ghost sm" data-batch="enable">Включить</button>
           <button class="btn ghost sm" data-batch="clear">Данные</button>
+          <button class="btn ghost sm" data-batch="export" title="Сохранить APK выбранных приложений">Экспорт APK</button>
           <button class="btn ghost sm danger" data-batch="uninstall">Удалить</button>
           <button class="icon-btn" id="appsClearSel" title="Снять выделение"><svg class="icon"><use href="#i-close"/></svg></button>
         </div>

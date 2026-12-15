@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADB Center — менеджер Android-устройств по ADB для Windows и Linux</title>
+<meta name="description" content="Открытый (MIT) менеджер Android-устройств по ADB: USB, Wi-Fi и QR-сопряжение, зеркало scrcpy, менеджер приложений с иконками и названиями, debloat-пресеты, пакетный экспорт APK, XAPK/APKS/APKM с OBB, файлы, галерея, мониторинг, твики и терминал. Windows (установщик или portable ZIP) и Linux. Всё локально — без телеметрии и аккаунтов.">
+<meta name="author" content="ADB Center">
+<meta name="theme-color" content="#080c12">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://obemebydlo19-design.github.io/adb-center/">
+
+<!-- Icons -->
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ADB Center">
+<meta property="og:title" content="ADB Center — менеджер Android-устройств по ADB для Windows и Linux">
+<meta property="og:description" content="USB, Wi-Fi и QR-сопряжение, зеркало scrcpy, менеджер приложений с иконками, debloat-пресеты, пакетный экспорт APK, XAPK/APKS/APKM с OBB, файлы, галерея, мониторинг, твики и терминал — в одном окне. Windows (установщик или portable ZIP) и Linux. MIT, 0 телеметрии.">
+<meta property="og:url" content="https://obemebydlo19-design.github.io/adb-center/">
+<meta property="og:image" content="https://obemebydlo19-design.github.io/adb-center/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ADB Center — управление Android-устройствами по ADB">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ADB Center — менеджер Android-устройств по ADB">
+<meta name="twitter:description" content="USB, Wi-Fi и QR-сопряжение, зеркало scrcpy, менеджер приложений, XAPK с OBB, файлы, твики и терминал. MIT, 0 телеметрии, Windows и Linux.">
+<meta name="twitter:image" content="https://obemebydlo19-design.github.io/adb-center/assets/og-image.png">
+
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ADB Center",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Windows 10, Windows 11, Linux",
+  "softwareVersion": "1.5.0",
+  "license": "https://opensource.org/licenses/MIT",
+  "url": "https://obemebydlo19-design.github.io/adb-center/",
+  "downloadUrl": "https://github.com/obemebydlo19-design/adb-center/releases/latest",
+  "description": "Открытый менеджер Android-устройств по ADB для Windows и Linux: подключение по USB, Wi-Fi и QR, зеркало scrcpy, менеджер приложений, debloat-пресеты, установка XAPK/APKS/APKM с OBB, файлы, галерея, мониторинг, твики и терминал. Всё работает локально, без телеметрии.",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+
+<script>
+/* Демо-GIF может ещё не быть в assets: мягкий откат на скриншот (работает без app.js). */
+window.__demoFallback = function (img) {
+  img.onerror = null;
+  img.src = 'assets/screenshots/devices.png';
+  img.classList.add('is-fallback');
+  img.setAttribute('data-fallback', '1');
+  var frame = img.closest('.demo-frame');
+  if (frame) { frame.classList.add('no-gif'); }
+  var cap = document.getElementById('demoCaption');
+  if (cap) { cap.setAttribute('data-fallback', '1'); }
+};
+/* Ранняя установка языка, чтобы не было вспышки RU при сохранённом EN. */
+try {
+  var saved = localStorage.getItem('adbc-lang');
+  if (saved === 'en') { document.documentElement.lang = 'en'; document.documentElement.classList.add('lang-en'); }
+} catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="a11y.skip">Перейти к содержимому</a>
+
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="ADB Center — в начало страницы">
+      <img class="brand-logo" src="assets/icon-256.png" width="34" height="34" alt="">
+      <span class="brand-name">ADB Center</span>
+      <span class="brand-version">v1.5.0</span>
+    </a>
+
+    <nav class="nav" id="siteNav" aria-label="Основная навигация" data-i18n-aria="nav.aria">
+      <a href="#features" data-i18n="nav.features">Возможности</a>
+      <a href="#demo" data-i18n="nav.demo">Демо</a>
+      <a href="#screens" data-i18n="nav.screens">Скриншоты</a>
+      <a href="#privacy" data-i18n="nav.privacy">Приватность</a>
+      <a href="#compare" data-i18n="nav.compare">Сравнение</a>
+      <a href="#install" data-i18n="nav.install">Установка</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Язык сайта" data-i18n-aria="lang.aria">
+        <button type="button" class="lang-btn" data-lang="ru" lang="ru" aria-pressed="true">RU</button>
+        <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button class="menu-btn" type="button" id="menuBtn" aria-controls="siteNav" aria-expanded="false" aria-label="Меню навигации" data-i18n-aria="nav.menuBtn">
+        <span class="menu-bar" aria-hidden="true"></span>
+        <span class="menu-bar" aria-hidden="true"></span>
+        <span class="menu-bar" aria-hidden="true"></span>
+      </button>
+      <a class="btn btn-ghost btn-github" href="https://github.com/obemebydlo19-design/adb-center" target="_blank" rel="noopener noreferrer">
+        <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span data-i18n="btn.github">GitHub</span>
+      </a>
+      <a class="btn btn-primary btn-sm" href="#install" data-i18n="btn.download">Скачать</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ───────────── HERO ───────────── -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="badge reveal" data-reveal>
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span data-i18n="hero.badge">Открытый исходный код · MIT · Windows и Linux</span>
+          <a class="badge-link" href="https://github.com/obemebydlo19-design/adb-center/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="hero.whatsnew">Что нового в 1.5.0</a>
+        </p>
+
+        <h1 class="hero-title" id="hero-title">
+          <span class="hero-brand">ADB Center</span>
+          <span class="hero-sub" data-i18n="hero.titleSub">управление Android-устройствами с компьютера</span>
+        </h1>
+
+        <p class="hero-lead" data-i18n="hero.lead">USB, Wi-Fi и QR-сопряжение, зеркало экрана scrcpy, менеджер приложений, установка XAPK с OBB, файлы, галерея, мониторинг, твики и терминал — в одном приложении. Без облака, аккаунтов и телеметрии.</p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-dl" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-Setup-1.5.0.exe" rel="noopener noreferrer">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.6 10.4 4.5v7.1H3zm8.4-1.2L21 3v8.6h-9.6zM3 12.8h7.4v7L3 18.6zm8.4 0H21V21l-9.6-1.4z"/></svg>
+            <span data-i18n="btn.win">Скачать для Windows</span>
+          </a>
+          <a class="btn btn-secondary btn-dl btn-portable" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-portable-1.5.0.zip" rel="noopener noreferrer">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>
+            <span data-i18n="btn.portable">Портативная ZIP</span>
+          </a>
+          <a class="btn btn-secondary btn-dl" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-linux-x64-1.5.0.tar.gz" rel="noopener noreferrer">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m6.5 10 3 2.5-3 2.5M12.5 15h5"/></svg>
+            <span data-i18n="btn.linux">Скачать для Linux</span>
+          </a>
+          <a class="btn btn-ghost btn-dl" href="https://github.com/obemebydlo19-design/adb-center" target="_blank" rel="noopener noreferrer">
+            <svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+            <span data-i18n="btn.github">GitHub</span>
+          </a>
+          <a class="link-arrow" href="#demo">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m10 8.6 5.2 3.4L10 15.4z"/></svg>
+            <span data-i18n="btn.demo">Смотреть демо</span>
+          </a>
+        </div>
+
+        <p class="hero-sizes" data-i18n="hero.sizes">Setup .exe ≈35 МБ · portable .zip · Linux .tar.gz ≈47 МБ — всё в последнем релизе</p>
+
+        <p class="hero-note" data-i18n="hero.note">Бесплатно и без регистрации. ADB и scrcpy уже в комплекте — устанавливать отдельно не нужно.</p>
+
+        <ul class="facts" aria-label="Коротко о приложении" data-i18n-aria="facts.aria">
+          <li>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 19 6v6c0 4.4-3 7.5-7 9-4-1.5-7-4.6-7-9V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.2"/></svg>
+            <span data-i18n="facts.mit">Лицензия MIT</span>
+          </li>
+          <li>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 6.3A8.9 8.9 0 0 1 21 12c-1.2 1.9-3 3.4-5 4.2"/><path d="M6.3 7.8A12 12 0 0 0 3 12c2.4 3.7 6.3 6 9 6 1.2 0 2.6-.4 3.9-1"/><circle cx="12" cy="12" r="2.4"/></svg>
+            <span data-i18n="facts.telemetry">0 телеметрии</span>
+          </li>
+          <li>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg>
+            <span data-i18n="facts.os">Windows + Linux</span>
+          </li>
+          <li>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>
+            <span data-i18n="facts.size">≈35 МБ</span>
+          </li>
+          <li>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z"/></svg>
+            <span data-i18n="facts.local">Всё локально</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <figure class="app-frame hero-frame">
+          <img src="assets/screenshots/devices.png" width="1180" height="700" alt="Главный экран ADB Center: список устройств и карточка SberBox, подключённого по Wi-Fi" data-i18n-alt="hero.shotAlt" fetchpriority="high" decoding="async">
+        </figure>
+        <span class="float-chip chip-1" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.8 5.5h2.4"/><circle cx="12" cy="18.4" r=".7" fill="currentColor"/></svg>USB / Wi-Fi</span>
+        <span class="float-chip chip-2" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6.2" height="6.2" rx="1.2"/><rect x="14.3" y="3.5" width="6.2" height="6.2" rx="1.2"/><rect x="3.5" y="14.3" width="6.2" height="6.2" rx="1.2"/><path d="M14.5 14.5h2.4v2.4h-2.4zM18.2 18.2h2.3v2.3h-2.3zM14.5 18.2h2.4v2.3h-2.4z" fill="currentColor" stroke="none"/></svg>QR-сопряжение</span>
+        <span class="float-chip chip-3" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="13" height="10" rx="1.8"/><rect x="12.5" y="10.5" width="9" height="10" rx="1.8"/><path d="M8 20h3"/></svg>scrcpy</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── FEATURES ───────────── -->
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <header class="section-head" data-reveal>
+        <p class="eyebrow" data-i18n="features.eyebrow">Возможности</p>
+        <h2 id="features-title" data-i18n="features.title">Всё для устройства — в одном окне</h2>
+        <p class="lead" data-i18n="features.lead">Одиннадцать инструментов, которые обычно требуют десятка утилит и командной строки. Работают через обычный ADB — без root.</p>
+      </header>
+
+      <div class="new-band" data-reveal>
+        <p class="new-band-head">
+          <span class="new-pill">NEW</span>
+          <span class="new-band-title" data-i18n="new.title">Новое в 1.5.0</span>
+        </p>
+        <ul class="new-band-list">
+          <li><span class="new-dot" aria-hidden="true"></span><span data-i18n="new.0">Новый дизайн Aurora 3D: живые анимации, объёмные карточки и 3D-переходы</span></li>
+        <li><span class="new-dot" aria-hidden="true"></span><span data-i18n="new.1">Названия и иконки приложений вместо голых имён пакетов</span></li>
+          <li><span class="new-dot" aria-hidden="true"></span><span data-i18n="new.2">Debloat-пресеты safe/risky для популярных прошивок</span></li>
+          <li><span class="new-dot" aria-hidden="true"></span><span data-i18n="new.3">Пакетный экспорт APK по галочкам</span></li>
+          <li><span class="new-dot" aria-hidden="true"></span><span data-i18n="new.4">Портативная версия для Windows — без установки</span></li>
+        </ul>
+      </div>
+
+      <div class="feature-grid">
+        <article class="card feature" data-reveal>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6.2" height="6.2" rx="1.2"/><rect x="14.3" y="3.5" width="6.2" height="6.2" rx="1.2"/><rect x="3.5" y="14.3" width="6.2" height="6.2" rx="1.2"/><path d="M14.5 14.5h2.4v2.4h-2.4zM18.2 18.2h2.3v2.3h-2.3zM14.5 18.2h2.4v2.3h-2.4z" fill="currentColor" stroke="none"/></svg></div>
+          <h3 data-i18n="feat.connect.title">USB, Wi-Fi и QR-сопряжение</h3>
+          <p data-i18n="feat.connect.desc">Кабель, IP:порт, mDNS-обнаружение и сопряжение Android 11+ по коду или QR прямо в приложении. Известные Wi-Fi адреса переподключаются сами.</p>
+        </article>
+
+        <article class="card feature" data-reveal>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="13" height="10" rx="1.8"/><rect x="12.5" y="10.5" width="9" height="10" rx="1.8"/><path d="M8 20h3"/></svg></div>
+          <h3 data-i18n="feat.mirror.title">Зеркало экрана scrcpy</h3>
+          <p data-i18n="feat.mirror.desc">Экран телефона, планшета или ТВ-приставки в окне ПК с управлением мышью и клавиатурой: битрейт, FPS, размер, «поверх всех окон».</p>
+        </article>
+
+        <article class="card feature has-new" data-reveal>
+          <span class="card-new" aria-hidden="true">1.5.0</span>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></div>
+          <h3 data-i18n="feat.apps.title">Менеджер приложений</h3>
+          <p data-i18n="feat.apps.desc">Иконки и человеческие названия пакетов, поиск и фильтры, запуск и остановка, отключение и включение, очистка данных и пакетный экспорт APK по галочкам.</p>
+        </article>
+
+        <article class="card feature has-new" data-reveal>
+          <span class="card-new" aria-hidden="true">1.5.0</span>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5.5 13H11l-1 8 8.5-10H13z"/></svg></div>
+          <h3 data-i18n="feat.debloat.title">Debloat-пресеты</h3>
+          <p data-i18n="feat.debloat.desc">Готовые наборы безопасного отключения системных приложений — реклама, аналитика, лишние сервисы. Уровни safe и risky, предпросмотр списка и откат.</p>
+        </article>
+
+        <article class="card feature" data-reveal>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 8.5 4.7L12 12.9 3.5 8.2z"/><path d="m3.5 12.6 8.5 4.7 8.5-4.7"/><path d="m3.5 16.9 8.5 4.7 8.5-4.7"/></svg></div>
+          <h3 data-i18n="feat.xapk.title">XAPK, APKS, APKM и OBB</h3>
+          <p data-i18n="feat.xapk.desc">Установка архивов со сплитами под ABI, плотность и язык устройства. OBB автоматически раскладывается в правильную папку на устройстве.</p>
+        </article>
+
+        <article class="card feature" data-reveal>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2.4h7.5A1.5 1.5 0 0 1 20 10v7.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/></svg></div>
+          <h3 data-i18n="feat.files.title">Файловый менеджер</h3>
+          <p data-i18n="feat.files.desc">Просмотр <code>/sdcard</code>, отправка и скачивание, создание папок, переименование и удаление файлов прямо из окна приложения.</p>
+        </article>
+
+        <article class="card feature" data-reveal>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5h3l1.5-2h8l1.5 2h3v10a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18.5z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
+          <h3 data-i18n="feat.gallery.title">Галерея устройства</h3>
+          <p data-i18n="feat.gallery.desc">Фото и скриншоты телефона прямо на ПК: полноэкранный просмотр, скачивание и быстрые переходы в «Камеру», «Скриншоты», «Загрузки».</p>
+        </article>
+
+        <article class="card feature" data-reveal>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7.5" width="16.5" height="9" rx="2.2"/><path d="M21.5 10.5v3"/><path d="M5.5 10.5h7v3h-7z" fill="currentColor" stroke="none"/></svg></div>
+          <h3 data-i18n="feat.monitor.title">Мониторинг</h3>
+          <p data-i18n="feat.monitor.desc">Батарея, ОЗУ, хранилище, загрузка CPU, сеть и RSSI, время работы, прошивка и патч безопасности — обновление каждые 3 секунды.</p>
+        </article>
+
+        <article class="card feature" data-reveal>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 2v2M12 20v2M4 4l1.4 1.4M18.6 18.6 20 20M2 12h2M20 12h2M4 20l1.4-1.4M18.6 5.4 20 4"/></svg></div>
+          <h3 data-i18n="feat.tweaks.title">Твики устройства</h3>
+          <p data-i18n="feat.tweaks.desc">Разрешение и DPI, частота обновления, тайм-аут экрана, анимации, тёмная тема, Wi-Fi/Bluetooth/авиарежим, перезагрузка в Recovery и Bootloader.</p>
+        </article>
+
+        <article class="card feature" data-reveal>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.2"/><path d="M6.5 9.5 9.5 12l-3 2.5M12.5 15h5"/></svg></div>
+          <h3 data-i18n="feat.terminal.title">Терминал и журнал</h3>
+          <p data-i18n="feat.terminal.desc">Любые <code>adb shell</code> команды, быстрые пресеты и история. Все команды и ответы — в журнале с копированием.</p>
+        </article>
+
+        <article class="card feature has-new" data-reveal>
+          <span class="card-new" aria-hidden="true">1.5.0</span>
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg></div>
+          <h3 data-i18n="feat.portable.title">Портативная версия</h3>
+          <p data-i18n="feat.portable.desc">Windows-сборка в ZIP: распакуйте в любую папку и запускайте — без прав администратора, установки и записей в реестре. Удаление — просто удалить папку.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── DEMO ───────────── -->
+  <section class="section demo" id="demo" aria-labelledby="demo-title">
+    <div class="wrap">
+      <header class="section-head center" data-reveal>
+        <p class="eyebrow" data-i18n="demo.eyebrow">Демо</p>
+        <h2 id="demo-title" data-i18n="demo.title">От подключения до зеркала</h2>
+        <p class="lead" data-i18n="demo.lead">Сопряжение по Wi-Fi и запуск зеркала — меньше минуты, без командной строки.</p>
+      </header>
+      <figure class="demo-frame" data-reveal>
+        <div class="demo-badge" aria-hidden="true"><span class="live-dot"></span>GIF</div>
+        <img id="demoGif" src="assets/demo.gif" width="1180" height="700" alt="Демонстрация ADB Center: подключение по Wi-Fi и запуск зеркала экрана" data-i18n-alt="demo.gifAlt" loading="lazy" decoding="async" onerror="if(window.__demoFallback)window.__demoFallback(this)">
+        <figcaption id="demoCaption" data-i18n="demo.caption">Запись интерфейса: подключение устройства и запуск зеркала.</figcaption>
+      </figure>
+      <div class="demo-actions" data-reveal>
+        <a class="link-arrow" href="#screens">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="14" rx="2"/><path d="m8 11 3 2.2L8 15.4z"/><path d="M8 21h8"/></svg>
+          <span data-i18n="demo.moreShots">Больше скриншотов</span>
+        </a>
+        <a class="link-arrow" href="https://github.com/obemebydlo19-design/adb-center/releases/latest" target="_blank" rel="noopener noreferrer">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11.5 5 4.5 5-4.5"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></svg>
+          <span data-i18n="demo.releases">Все релизы</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── SCREENSHOTS ───────────── -->
+  <section class="section" id="screens" aria-labelledby="screens-title">
+    <div class="wrap">
+      <header class="section-head" data-reveal>
+        <p class="eyebrow" data-i18n="screens.eyebrow">Скриншоты</p>
+        <h2 id="screens-title" data-i18n="screens.title">Тёмная неоновая — и светлая</h2>
+        <p class="lead" data-i18n="screens.lead">Интерфейс без лишнего: всё нужное на своих местах. Нажмите на скриншот, чтобы рассмотреть.</p>
+      </header>
+
+      <div class="shots-grid" data-reveal>
+        <figure class="shot">
+          <button type="button" class="shot-btn" data-lightbox data-caption="Устройства">
+            <img src="assets/screenshots/devices.png" width="1180" height="700" alt="Список устройств ADB Center" data-i18n-alt="screens.alt.devices" loading="lazy" decoding="async">
+            <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></span>
+          </button>
+          <figcaption data-i18n="screens.cap.devices">Устройства</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <button type="button" class="shot-btn" data-lightbox data-caption="Менеджер приложений">
+            <img src="assets/screenshots/apps.png" width="1184" height="701" alt="Менеджер приложений с настоящими названиями и иконками" data-i18n-alt="screens.alt.apps" loading="lazy" decoding="async">
+            <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></span>
+          </button>
+          <figcaption data-i18n="screens.cap.apps">Менеджер приложений</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <button type="button" class="shot-btn" data-lightbox data-caption="Панель устройства">
+            <img src="assets/screenshots/drawer.png" width="1180" height="700" alt="Панель подключённого устройства с быстрыми действиями" data-i18n-alt="screens.alt.drawer" loading="lazy" decoding="async">
+            <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></span>
+          </button>
+          <figcaption data-i18n="screens.cap.drawer">Панель устройства</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <button type="button" class="shot-btn" data-lightbox data-caption="Сопряжение по QR-коду">
+            <img src="assets/screenshots/qr.png" width="1164" height="721" alt="Окно сопряжения по QR-коду" data-i18n-alt="screens.alt.qr" loading="lazy" decoding="async">
+            <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></span>
+          </button>
+          <figcaption data-i18n="screens.cap.qr">Сопряжение по QR</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <button type="button" class="shot-btn" data-lightbox data-caption="Настройки">
+            <img src="assets/screenshots/settings.png" width="1180" height="700" alt="Настройки ADB Center: тема, инструменты, зеркало, подключение" data-i18n-alt="screens.alt.settings" loading="lazy" decoding="async">
+            <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></span>
+          </button>
+          <figcaption data-i18n="screens.cap.settings">Настройки</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <button type="button" class="shot-btn" data-lightbox data-caption="Мониторинг">
+            <img src="assets/screenshots/monitor.png" width="1184" height="701" alt="Мониторинг: батарея, ОЗУ, хранилище, CPU и сеть" data-i18n-alt="screens.alt.monitor" loading="lazy" decoding="async">
+            <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></span>
+          </button>
+          <figcaption data-i18n="screens.cap.monitor">Мониторинг</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <button type="button" class="shot-btn" data-lightbox data-caption="Твики устройства">
+            <img src="assets/screenshots/tweaks.png" width="1184" height="701" alt="Твики устройства: разрешение, DPI, анимации" data-i18n-alt="screens.alt.tweaks" loading="lazy" decoding="async">
+            <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></span>
+          </button>
+          <figcaption data-i18n="screens.cap.tweaks">Твики</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <button type="button" class="shot-btn" data-lightbox data-caption="Галерея">
+            <img src="assets/screenshots/gallery.png" width="1184" height="701" alt="Галерея фото и скриншотов устройства на компьютере" data-i18n-alt="screens.alt.gallery" loading="lazy" decoding="async">
+            <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></span>
+          </button>
+          <figcaption data-i18n="screens.cap.gallery">Галерея</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <button type="button" class="shot-btn" data-lightbox data-caption="Светлая тема">
+            <img src="assets/screenshots/light.png" width="1180" height="700" alt="Светлая тема интерфейса ADB Center" data-i18n-alt="screens.alt.light" loading="lazy" decoding="async">
+            <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></span>
+          </button>
+          <figcaption data-i18n="screens.cap.light">Светлая тема</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <button type="button" class="shot-btn" data-lightbox data-caption="Галерея">
+            <img src="assets/screenshots/image-viewer.png" width="1184" height="701" alt="Просмотр изображения с устройства на компьютере" data-i18n-alt="screens.alt.viewer" loading="lazy" decoding="async">
+            <span class="shot-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></span>
+          </button>
+          <figcaption data-i18n="screens.cap.viewer">Просмотр изображения</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── QUICK START ───────────── -->
+  <section class="section" id="connect" aria-labelledby="connect-title">
+    <div class="wrap">
+      <header class="section-head" data-reveal>
+        <p class="eyebrow" data-i18n="connect.eyebrow">Быстрый старт</p>
+        <h2 id="connect-title" data-i18n="connect.title">Как подключить за 30 секунд</h2>
+        <p class="lead" data-i18n="connect.lead">Один раз включите отладку на устройстве — дальше ADB Center всё сделает сам.</p>
+      </header>
+
+      <ol class="steps">
+        <li class="step" data-reveal>
+          <span class="step-num" aria-hidden="true">01</span>
+          <h3 data-i18n="connect.step1.title">Включите отладку</h3>
+          <p data-i18n="connect.step1.desc">На устройстве: «Для разработчиков» (7 тапов по «Номеру сборки») → «Отладка по USB». Для Android 11+ доступна «Отладка по Wi-Fi».</p>
+        </li>
+        <li class="step" data-reveal>
+          <span class="step-num" aria-hidden="true">02</span>
+          <h3 data-i18n="connect.step2.title">Подключите устройство</h3>
+          <p data-i18n="connect.step2.desc">USB-кабель и подтверждение на экране — или сопряжение по коду/QR и подключение по IP:порт по Wi-Fi.</p>
+        </li>
+        <li class="step" data-reveal>
+          <span class="step-num" aria-hidden="true">03</span>
+          <h3 data-i18n="connect.step3.title">Готово</h3>
+          <p data-i18n="connect.step3.desc">Устройство в списке: зеркало, приложения, файлы, твики. Адрес Wi-Fi сохранится и будет подключаться автоматически.</p>
+        </li>
+      </ol>
+
+      <p class="tip" data-reveal>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor"/></svg>
+        <span data-i18n="connect.tip">Нет кабеля? На Android 11+ откройте «Отладка по Wi-Fi» и отсканируйте QR-код — подключение произойдёт без провода.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ───────────── PRIVACY ───────────── -->
+  <section class="section privacy" id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <div class="privacy-grid">
+        <div class="privacy-copy" data-reveal>
+          <p class="eyebrow" data-i18n="privacy.eyebrow">Приватность</p>
+          <h2 id="privacy-title" data-i18n="privacy.title">Ни одного байта наружу</h2>
+          <p class="lead" data-i18n="privacy.lead">ADB Center — локальный инструмент. В нём нет аккаунтов, облака, рекламных SDK и аналитики, а весь сетевой трафик идёт между вашим ПК и вашим устройством.</p>
+
+          <ul class="check-list">
+            <li>
+              <span class="check-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 6.5"/></svg></span>
+              <div><strong data-i18n="privacy.b1.title">Только 127.0.0.1</strong><span data-i18n="privacy.b1.desc">Локальный сервер слушает loopback и требует случайный токен — другие программы и вкладки браузера к API не попадут.</span></div>
+            </li>
+            <li>
+              <span class="check-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 6.5"/></svg></span>
+              <div><strong data-i18n="privacy.b2.title">Без аккаунтов и облака</strong><span data-i18n="privacy.b2.desc">Нет регистрации, синхронизации и серверов проекта. Приложение работает без интернета.</span></div>
+            </li>
+            <li>
+              <span class="check-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 6.5"/></svg></span>
+              <div><strong data-i18n="privacy.b3.title">0 телеметрии</strong><span data-i18n="privacy.b3.desc">Ни аналитики, ни краш-репортов, ни «проверки обновлений». Данные никуда не отправляются.</span></div>
+            </li>
+            <li>
+              <span class="check-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 6.5"/></svg></span>
+              <div><strong data-i18n="privacy.b4.title">Данные остаются вашими</strong><span data-i18n="privacy.b4.desc">Настройки, журналы, скриншоты и загрузки хранятся только на вашем компьютере. Удаляются вместе с приложением.</span></div>
+            </li>
+            <li>
+              <span class="check-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 6.5"/></svg></span>
+              <div><strong data-i18n="privacy.b5.title">Код открыт</strong><span data-i18n="privacy.b5.desc">MIT: любую строку можно проверить, собрать приложение самому и убедиться, что внешних адресов нет.</span></div>
+            </li>
+          </ul>
+
+          <div class="privacy-links">
+            <a class="btn btn-ghost btn-sm" href="https://github.com/obemebydlo19-design/adb-center/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer"><span data-i18n="privacy.doc.privacy">Политика конфиденциальности</span></a>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/obemebydlo19-design/adb-center/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer"><span data-i18n="privacy.doc.security">Модель безопасности</span></a>
+          </div>
+        </div>
+
+        <div class="privacy-panel" data-reveal>
+          <h3 data-i18n="privacy.diagram.title">Как устроены соединения</h3>
+          <ol class="diagram" aria-label="Схема соединений" data-i18n-aria="privacy.diagram.aria">
+            <li class="diagram-node"><span class="node-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8.5 21h7M12 16.5V21"/></svg></span><span data-i18n="privacy.diagram.ui">Интерфейс · WebView2</span></li>
+            <li class="diagram-arrow" aria-hidden="true"><span>HTTP</span><span class="arrow-line"></span></li>
+            <li class="diagram-node accent"><span class="node-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg></span><span data-i18n="privacy.diagram.server">Локальный сервер · 127.0.0.1 + токен</span></li>
+            <li class="diagram-arrow" aria-hidden="true"><span data-i18n="privacy.diagram.adbLabel">adb / scrcpy</span><span class="arrow-line"></span></li>
+            <li class="diagram-node"><span class="node-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.8 5.5h2.4"/><circle cx="12" cy="18.4" r=".7" fill="currentColor"/></svg></span><span data-i18n="privacy.diagram.device">Ваше устройство (USB или Wi-Fi)</span></li>
+          </ol>
+          <p class="diagram-note"><span class="dot-ok" aria-hidden="true"></span><span data-i18n="privacy.diagram.note">Наружу — ничего. Только ваш ПК и ваше устройство.</span></p>
+
+          <div class="proof">
+            <p class="proof-title" data-i18n="privacy.proof.title">Проверьте сами</p>
+            <p data-i18n-html="privacy.proof.text">В исходном коде нет внешних адресов: поищите <code>http://</code>, <code>https://</code> и <code>fetch(</code> в <code>ui/</code>, <code>server.js</code> и <code>src/</code> — кроме <code>127.0.0.1</code> ничего не найдётся.</p>
+          </div>
+
+          <p class="privacy-note" data-i18n="privacy.note">WebView2 — системный компонент Microsoft Edge; его собственные настройки телеметрии регулируются политиками Windows и не контролируются приложением. Содержимое интерфейса (локальные HTML/CSS/JS) запросов наружу не делает.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── COMPARISON ───────────── -->
+  <section class="section" id="compare" aria-labelledby="compare-title">
+    <div class="wrap">
+      <header class="section-head" data-reveal>
+        <p class="eyebrow" data-i18n="compare.eyebrow">Сравнение</p>
+        <h2 id="compare-title" data-i18n="compare.title">Честно — с аналогами</h2>
+        <p class="lead" data-i18n="compare.lead">У каждого инструмента своя сильная сторона. ADB Center — «всё сразу» в одном окне, а не замена узким специалистам.</p>
+      </header>
+
+      <div class="table-wrap" data-reveal tabindex="0" role="region" aria-label="Таблица сравнения" data-i18n-aria="compare.tableAria">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="compare.col.feature">Критерий</th>
+              <th scope="col" class="col-us" data-i18n="compare.col.adb">ADB Center</th>
+              <th scope="col">ADB AppControl</th>
+              <th scope="col">scrcpy</th>
+              <th scope="col">QtScrcpy</th>
+              <th scope="col">Escrcpy</th>
+              <th scope="col">Android Studio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" data-i18n="compare.row.gui">GUI для Windows и Linux</th>
+              <td class="col-us yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.yes">Да</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.winOnly">Только Windows</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.no">Нет</span></td>
+              <td class="yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.yes">Да</span></td>
+              <td class="yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.yes">Да</span></td>
+              <td class="partial"><span class="mark" aria-hidden="true">±</span><span data-i18n="value.ide">IDE</span></td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="compare.row.apps">Менеджер приложений: иконки, имена, вкл/выкл, экспорт APK</th>
+              <td class="col-us yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.yes">Да</span></td>
+              <td class="yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.yes">Да</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.no">Нет</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.no">Нет</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.no">Нет</span></td>
+              <td class="partial"><span class="mark" aria-hidden="true">±</span><span data-i18n="value.partial">Частично</span></td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="compare.row.debloat">Debloat-пресеты</th>
+              <td class="col-us yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.yes">Да</span></td>
+              <td class="yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.pro">В Pro-версии</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.no">Нет</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.no">Нет</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.no">Нет</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.no">Нет</span></td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="compare.row.mirror">Зеркало экрана с управлением</th>
+              <td class="col-us yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.viaScrcpy">scrcpy внутри</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.no">Нет</span></td>
+              <td class="yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.etalon">Эталон</span></td>
+              <td class="yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.yes">Да</span></td>
+              <td class="yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.yes">Да</span></td>
+              <td class="partial"><span class="mark" aria-hidden="true">±</span><span data-i18n="value.partial">Частично</span></td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="compare.row.pair">QR / Wi-Fi сопряжение Android 11+</th>
+              <td class="col-us yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.yes">Да</span></td>
+              <td class="partial"><span class="mark" aria-hidden="true">±</span><span data-i18n="value.partial">Частично</span></td>
+              <td class="partial"><span class="mark" aria-hidden="true">±</span><span data-i18n="value.partial">Частично</span></td>
+              <td class="partial"><span class="mark" aria-hidden="true">±</span><span data-i18n="value.partial">Частично</span></td>
+              <td class="partial"><span class="mark" aria-hidden="true">±</span><span data-i18n="value.partial">Частично</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.viaSdk">Через SDK</span></td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="compare.row.xapk">XAPK / APKS / APKM со сплитами и OBB</th>
+              <td class="col-us yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.yes">Да</span></td>
+              <td class="partial"><span class="mark" aria-hidden="true">±</span><span data-i18n="value.partial">Частично</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.no">Нет</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.no">Нет</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.no">Нет</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.no">Нет</span></td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="compare.row.license">Открытый исходный код</th>
+              <td class="col-us yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.mit">MIT</span></td>
+              <td class="no"><span class="mark" aria-hidden="true">—</span><span data-i18n="value.no">Нет</span></td>
+              <td class="yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.apache">Apache-2.0</span></td>
+              <td class="partial"><span class="mark" aria-hidden="true">±</span><span data-i18n="value.gpl">GPL-3.0</span></td>
+              <td class="partial"><span class="mark" aria-hidden="true">±</span><span data-i18n="value.gpl">GPL-3.0</span></td>
+              <td class="partial"><span class="mark" aria-hidden="true">±</span><span data-i18n="value.partial">Частично</span></td>
+            </tr>
+            <tr>
+              <th scope="row" data-i18n="compare.row.price">Цена</th>
+              <td class="col-us yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.freeOss">Бесплатно, MIT</span></td>
+              <td class="partial"><span class="mark" aria-hidden="true">±</span><span data-i18n="value.freemium">Бесплатно + Pro</span></td>
+              <td class="yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.free">Бесплатно</span></td>
+              <td class="yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.free">Бесплатно</span></td>
+              <td class="yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.free">Бесплатно</span></td>
+              <td class="yes"><span class="mark" aria-hidden="true">✓</span><span data-i18n="value.free">Бесплатно</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="compare-notes">
+        <div class="note-card" data-reveal>
+          <h3 data-i18n="compare.ours.title">Где ADB Center сильнее</h3>
+          <ul class="dot-list">
+            <li data-i18n="compare.ours.1">Одна программа для Windows и Linux, а не набор утилит.</li>
+            <li data-i18n="compare.ours.2">Менеджер приложений, зеркало, XAPK с OBB и твики — без терминала.</li>
+            <li data-i18n="compare.ours.3">Прозрачность: MIT, локальный сервер и проверяемая приватность.</li>
+          </ul>
+        </div>
+        <div class="note-card" data-reveal>
+          <h3 data-i18n="compare.theirs.title">Где сильнее аналоги</h3>
+          <ul class="dot-list">
+            <li data-i18n="compare.theirs.1">ADB AppControl — самый зрелый менеджер приложений для Windows.</li>
+            <li data-i18n="compare.theirs.2">scrcpy — эталон качества и производительности зеркала (CLI).</li>
+            <li data-i18n="compare.theirs.3">QtScrcpy и Escrcpy — лёгкие GUI именно для зеркала.</li>
+            <li data-i18n="compare.theirs.4">Android Studio — глубокая отладка: Logcat, профайлер, Device Explorer.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="compare-foot" data-i18n="compare.foot">Данные актуальны на декабрь 2026 года. Продукты развиваются, поэтому проверяйте их сайты. Упоминания — информационные, не реклама.</p>
+    </div>
+  </section>
+
+  <!-- ───────────── INSTALL ───────────── -->
+  <section class="section" id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <header class="section-head" data-reveal>
+        <p class="eyebrow" data-i18n="install.eyebrow">Установка</p>
+        <h2 id="install-title" data-i18n="install.title">Две минуты — и готово</h2>
+        <p class="lead" data-i18n="install.lead">Установщик или портативный ZIP для Windows — и архив с <code>install.sh</code> для Linux. ADB, scrcpy и Node.js уже внутри, доустанавливать ничего не нужно.</p>
+      </header>
+
+      <div class="tabs" data-reveal>
+        <div class="tablist" role="tablist" aria-label="Инструкция по установке" data-i18n-aria="install.tabsAria">
+          <button class="tab" type="button" role="tab" id="tab-win" aria-selected="true" aria-controls="panel-win" tabindex="0">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.6 10.4 4.5v7.1H3zm8.4-1.2L21 3v8.6h-9.6zM3 12.8h7.4v7L3 18.6zm8.4 0H21V21l-9.6-1.4z"/></svg>
+            <span data-i18n="install.tab.windows">Windows</span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-linux" aria-selected="false" aria-controls="panel-linux" tabindex="-1">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m6.5 10 3 2.5-3 2.5M12.5 15h5"/></svg>
+            <span data-i18n="install.tab.linux">Linux</span>
+          </button>
+        </div>
+
+        <div class="tabpanel" id="panel-win" role="tabpanel" aria-labelledby="tab-win" tabindex="0">
+          <div class="install-grid">
+            <ol class="install-steps">
+              <li>
+                <h3 data-i18n="install.win.s1.title">Скачайте установщик</h3>
+                <p data-i18n="install.win.s1.desc">Файл <code>ADB-Center-Setup-1.5.0.exe</code> (≈35 МБ) — со страницы последнего релиза.</p>
+              </li>
+              <li>
+                <h3 data-i18n="install.win.s2.title">Запустите и установите</h3>
+                <p data-i18n="install.win.s2.desc">Нужны права администратора: приложение ставится в <code>Program Files</code>, ярлыки — в «Пуск» и на рабочий стол.</p>
+              </li>
+              <li>
+                <h3 data-i18n="install.win.s3.title">Подключите устройство</h3>
+                <p data-i18n="install.win.s3.desc">Включите отладку по USB, подтвердите запрос на экране устройства — и оно появится в списке.</p>
+              </li>
+            </ol>
+            <aside class="download-card">
+              <p class="download-file">ADB-Center-Setup-1.5.0.exe</p>
+              <p class="download-meta" data-i18n="install.win.meta">Windows 10/11 x64 · ≈35 МБ</p>
+              <a class="btn btn-primary btn-block" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-Setup-1.5.0.exe" rel="noopener noreferrer">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11.5 5 4.5 5-4.5"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></svg>
+                <span data-i18n="install.win.download">Скачать для Windows</span>
+              </a>
+              <a class="link-arrow small" href="https://github.com/obemebydlo19-design/adb-center/releases/latest" target="_blank" rel="noopener noreferrer"><span data-i18n="install.checksums">Контрольные суммы — в релизе</span></a>
+              <ul class="mini-req">
+                <li data-i18n="install.win.req1">Windows 10/11 x64</li>
+                <li data-i18n="install.win.req2">WebView2 Runtime — в Windows 10/11 уже есть</li>
+                <li data-i18n="install.win.req3">adb и scrcpy — в комплекте</li>
+              </ul>
+            </aside>
+          </div>
+
+          <div class="portable-row" data-reveal>
+            <aside class="download-card portable-card">
+              <p class="download-file">ADB-Center-portable-1.5.0.zip</p>
+              <p class="download-meta" data-i18n="install.portable.meta">Windows 10/11 x64 · без установки</p>
+              <h3 data-i18n="install.portable.title">Портативная ZIP-версия</h3>
+              <p data-i18n="install.portable.desc">Распакуйте архив в любую папку (например, <code>C:\Tools\ADB Center</code>) и запустите <code>ADB Center.exe</code>. Права администратора и установка не нужны, возможностей столько же, сколько у установщика.</p>
+              <a class="btn btn-secondary btn-block" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-portable-1.5.0.zip" rel="noopener noreferrer">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11.5 5 4.5 5-4.5"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></svg>
+                <span data-i18n="install.portable.download">Скачать portable ZIP</span>
+              </a>
+              <ul class="mini-req">
+                <li data-i18n="install.portable.req1">Без прав администратора и без установки</li>
+                <li data-i18n="install.portable.req2">Тот же набор возможностей, что у установщика</li>
+                <li data-i18n="install.portable.req3">Удаление — просто удалить папку</li>
+              </ul>
+            </aside>
+
+            <div class="install-shots">
+              <p class="install-shots-title" data-i18n="install.shots.title">Установщик Windows: приветствие и компоненты</p>
+              <div class="install-shots-grid">
+                <figure class="shot-inline">
+                  <img src="assets/screenshots/installer-welcome.png" width="505" height="435" alt="Приветственная страница установщика Windows" data-i18n-alt="install.shot.welcomeAlt" loading="lazy" decoding="async">
+                  <figcaption data-i18n="install.shot.welcome">Приветствие</figcaption>
+                </figure>
+                <figure class="shot-inline">
+                  <img src="assets/screenshots/installer-components.png" width="505" height="435" alt="Выбор компонентов установщика Windows" data-i18n-alt="install.shot.componentsAlt" loading="lazy" decoding="async">
+                  <figcaption data-i18n="install.shot.components">Компоненты</figcaption>
+                </figure>
+              </div>
+            </div>
+          </div>
+
+          <div class="callout warn">
+            <div class="callout-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8 21 20H3z"/><path d="M12 9.5v5"/><circle cx="12" cy="17.4" r=".9" fill="currentColor"/></svg></div>
+            <div>
+              <h3 data-i18n="install.smartscreen.title">SmartScreen может предупредить — это ожидаемо</h3>
+              <p data-i18n="install.smartscreen.text">Установщик не подписан коммерческим сертификатом для Windows (EV-сертификаты для open-source стоят дорого). Нажмите «Подробнее» → «Выполнить в любом случае» и сверьте SHA-256 файла со значением в релизе.</p>
+              <p class="callout-note" data-i18n-html="install.smartscreen.webview">Если WebView2 отсутствует, установите его с сайта Microsoft: <a href="https://developer.microsoft.com/microsoft-edge/webview2/" target="_blank" rel="noopener noreferrer">developer.microsoft.com/microsoft-edge/webview2</a>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabpanel" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux" tabindex="0" hidden>
+          <div class="install-grid">
+            <ol class="install-steps">
+              <li>
+                <h3 data-i18n="install.linux.s1.title">Скачайте архив</h3>
+                <p data-i18n="install.linux.s1.desc">Файл <code>ADB-Center-linux-x64-1.5.0.tar.gz</code> (≈47 МБ) со страницы последнего релиза.</p>
+              </li>
+              <li>
+                <h3 data-i18n="install.linux.s2.title">Распакуйте и установите</h3>
+                <pre class="code" tabindex="0"><code>tar xzf ADB-Center-linux-x64-1.5.0.tar.gz
+cd linux-app
+sudo bash install.sh</code></pre>
+                <p class="step-note" data-i18n="install.linux.s2.note">Для установки в /opt/adb-center нужен sudo. Без root можно запускать <code>./adb-center</code> прямо из распакованной папки.</p>
+              </li>
+              <li>
+                <h3 data-i18n="install.linux.s3.title">Поставьте scrcpy для зеркала</h3>
+                <p data-i18n="install.linux.s3.desc">adb и Node.js уже в архиве; scrcpy для зеркала ставится из репозитория дистрибутива:</p>
+                <pre class="code" tabindex="0"><code>sudo apt install scrcpy      # Debian / Ubuntu
+sudo dnf install scrcpy      # Fedora
+sudo pacman -S scrcpy        # Arch</code></pre>
+              </li>
+            </ol>
+            <aside class="download-card">
+              <p class="download-file">ADB-Center-linux-x64-1.5.0.tar.gz</p>
+              <p class="download-meta" data-i18n="install.linux.meta">Linux x64 · ≈47 МБ</p>
+              <a class="btn btn-primary btn-block" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-linux-x64-1.5.0.tar.gz" rel="noopener noreferrer">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11.5 5 4.5 5-4.5"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></svg>
+                <span data-i18n="install.linux.download">Скачать для Linux</span>
+              </a>
+              <a class="link-arrow small" href="https://github.com/obemebydlo19-design/adb-center/blob/main/README.md" target="_blank" rel="noopener noreferrer"><span data-i18n="install.linux.readme">README-LINUX и сборка из исходников</span></a>
+              <ul class="mini-req">
+                <li data-i18n="install.linux.req1">Linux x64 (glibc, WebKitGTK)</li>
+                <li data-i18n="install.linux.req2">Установка в /opt/adb-center</li>
+                <li data-i18n="install.linux.req3">Удаление: uninstall.sh</li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── FAQ ───────────── -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-wrap">
+      <header class="section-head" data-reveal>
+        <p class="eyebrow" data-i18n="faq.eyebrow">FAQ</p>
+        <h2 id="faq-title" data-i18n="faq.title">Частые вопросы</h2>
+        <p class="lead" data-i18n="faq.lead">Не нашли ответ — спросите в Issues репозитория.</p>
+      </header>
+
+      <div class="faq-list" data-reveal>
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q1">Это безопасно?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary>
+          <div class="faq-body"><p data-i18n="faq.a1">Да, насколько это возможно для инструмента с открытым кодом. Приложение работает локально, сервер слушает только 127.0.0.1 и требует случайный токен, наружу ничего не отправляется. Исходники доступны для проверки. Учтите: отладка по ADB даёт широкий доступ к устройству — включайте её только на своих устройствах.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q2">Почему Windows SmartScreen предупреждает об установщике?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary>
+          <div class="faq-body"><p data-i18n="faq.a2">Установщик не подписан коммерческим сертификатом подписи кода — для открытого проекта это заметные расходы. Поэтому SmartScreen показывает «Неизвестный издатель». Сверьте SHA-256 скачанного файла со значением, опубликованным в релизе, и запускайте через «Подробнее» → «Выполнить в любом случае». Со временем репутация файла растёт, и предупреждение может исчезнуть.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q3">Нужен ли root на Android?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary>
+          <div class="faq-body"><p data-i18n="faq.a3">Нет. Всё работает через обычный ADB и включённую отладку. Часть операций с системными приложениями зависит от прошивки и версии Android — приложение показывает результат и ошибки в журнале.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q4">Придётся ли отдельно устанавливать ADB и scrcpy?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary>
+          <div class="faq-body"><p data-i18n="faq.a4">На Windows — нет: adb, scrcpy и Node.js уже входят в установщик. На Linux adb и Node.js есть в архиве, а scrcpy для зеркала ставится из пакетов дистрибутива (apt/dnf/pacman) — так проще получать обновления.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q5">Работает ли с macOS и iPhone?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary>
+          <div class="faq-body"><p data-i18n="faq.a5">Нет: ADB — инструмент для Android, поэтому iPhone не поддерживается. macOS пока не входит в список целевых платформ (Windows и Linux).</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q6">Почему установщик ≈35 МБ?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary>
+          <div class="faq-body"><p data-i18n="faq.a6">Внутри — Node.js, Android platform-tools (adb) и scrcpy. При этом оболочка не тащит Chromium: используется системный WebView2 (Windows) или WebKitGTK (Linux), поэтому приложение остаётся компактным и быстрым.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q7">Проект правда бесплатный?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary>
+          <div class="faq-body"><p data-i18n="faq.a7">Да. Лицензия MIT, без Pro-версии, аккаунтов, рекламы и подписок. Можно свободно использовать, форкать и собирать самому — единственное условие MIT — сохранять уведомление об авторских правах.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q8">Как полностью удалить приложение и данные?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary>
+          <div class="faq-body"><p data-i18n="faq.a8">Windows: удалите через «Параметры → Приложения» или установщиком — он предложит убрать настройки. Linux: <code>sudo bash /opt/adb-center/uninstall.sh</code>. Вручную: удалите <code>%APPDATA%\ADB Center</code> или <code>~/.config/adb-center</code>, а также папки скриншотов и загрузок.</p></div>
+        </details>
+
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q9">Чем портативная версия отличается от установщика?</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg></summary>
+          <div class="faq-body"><p data-i18n="faq.a9">Возможности одинаковые. Установщик ставит приложение в <code>Program Files</code>, создаёт ярлыки в «Пуск» и на рабочем столе и регистрируется в «Параметры → Приложения» — для этого нужны права администратора. Портативная ZIP-версия просто распаковывается в любую папку и запускается без установки и без админа; чтобы «удалить», достаточно удалить папку.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── FINAL CTA ───────────── -->
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="wrap cta-inner" data-reveal>
+      <div>
+        <h2 id="cta-title" data-i18n="cta.title">Попробуйте прямо сейчас</h2>
+        <p data-i18n="cta.lead">Скачайте, подключите устройство и убедитесь, что управлять Android с ПК можно без облака и подписок.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-Setup-1.5.0.exe" rel="noopener noreferrer">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11.5 5 4.5 5-4.5"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></svg>
+          <span data-i18n="cta.win">Windows</span>
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-portable-1.5.0.zip" rel="noopener noreferrer">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>
+          <span data-i18n="cta.portable">Portable ZIP</span>
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-linux-x64-1.5.0.tar.gz" rel="noopener noreferrer">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11.5 5 4.5 5-4.5"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></svg>
+          <span data-i18n="cta.linux">Linux</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="#top" aria-label="ADB Center — в начало страницы">
+        <img class="brand-logo" src="assets/icon-256.png" width="34" height="34" alt="">
+        <span class="brand-name">ADB Center</span>
+      </a>
+      <p data-i18n="footer.tagline">Открытый менеджер Android-устройств по ADB для Windows и Linux. Всё локально — без аккаунтов и телеметрии.</p>
+      <p class="footer-noanalytics"><span class="dot-ok" aria-hidden="true"></span><span data-i18n="footer.noanalytics">Этот сайт не использует аналитику, трекеры и внешние шрифты.</span></p>
+    </div>
+
+    <nav class="footer-col" aria-label="Продукт" data-i18n-aria="footer.col.productAria">
+      <h3 data-i18n="footer.col.product">Продукт</h3>
+      <ul>
+        <li><a href="#features" data-i18n="nav.features">Возможности</a></li>
+        <li><a href="#screens" data-i18n="nav.screens">Скриншоты</a></li>
+        <li><a href="#install" data-i18n="nav.install">Установка</a></li>
+        <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
+      </ul>
+    </nav>
+
+    <nav class="footer-col" aria-label="Проект" data-i18n-aria="footer.col.projectAria">
+      <h3 data-i18n="footer.col.project">Проект</h3>
+      <ul>
+        <li><a href="https://github.com/obemebydlo19-design/adb-center" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href="https://github.com/obemebydlo19-design/adb-center/releases" target="_blank" rel="noopener noreferrer" data-i18n="footer.releases">Релизы</a></li>
+        <li><a href="https://github.com/obemebydlo19-design/adb-center/issues" target="_blank" rel="noopener noreferrer">Issues</a></li>
+        <li><a href="https://github.com/obemebydlo19-design/adb-center/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.changelog">История версий</a></li>
+      </ul>
+    </nav>
+
+    <nav class="footer-col" aria-label="Документы" data-i18n-aria="footer.col.docsAria">
+      <h3 data-i18n="footer.col.docs">Документы</h3>
+      <ul>
+        <li><a href="https://github.com/obemebydlo19-design/adb-center/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.privacy">Конфиденциальность</a></li>
+        <li><a href="https://github.com/obemebydlo19-design/adb-center/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.security">Безопасность</a></li>
+        <li><a href="https://github.com/obemebydlo19-design/adb-center/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="footer.license">Лицензия MIT</a></li>
+        <li><a href="https://github.com/obemebydlo19-design/adb-center/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.third">Сторонние компоненты</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="wrap footer-bottom">
+    <p data-i18n="footer.copyright">© 2026 ADB Center · MIT</p>
+    <p class="footer-disclaimer" data-i18n="footer.disclaimer">Неофициальный проект. Не связан с Google, Microsoft, Genymobile, Сбербанком и разработчиками аналогов. Android — товарный знак Google LLC; SberBox — товарный знак Сбербанка; Windows и Microsoft Edge — товарные знаки Microsoft. Программа предоставляется «как есть», без гарантий.</p>
+  </div>
+</footer>
+
+<!-- Lightbox -->
+<dialog class="lightbox" id="lightbox" aria-labelledby="lightboxCaption">
+  <div class="lb-inner">
+    <button class="lb-close" type="button" id="lbClose" aria-label="Закрыть" data-i18n-aria="lightbox.close">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <img id="lightboxImg" src="" alt="">
+    <div class="lb-bar">
+      <button class="lb-nav" type="button" id="lbPrev" aria-label="Предыдущий скриншот" data-i18n-aria="lightbox.prev">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <p id="lightboxCaption"></p>
+      <button class="lb-nav" type="button" id="lbNext" aria-label="Следующий скриншот" data-i18n-aria="lightbox.next">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+    </div>
+    <p class="lb-count" id="lightboxCount"></p>
+  </div>
+</dialog>
+
+</body>
+</html>

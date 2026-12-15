@@ -4,7 +4,7 @@
 #  скриптом build-shell.sh, входящим в архив.
 # ============================================================
 param(
-  [string]$Version = "1.3.1",
+  [string]$Version = "1.5.0",
   [string]$NodeLinuxTar = "",
   [string]$PlatformToolsLinuxZip = ""
 )
@@ -48,6 +48,7 @@ New-Item -ItemType Directory -Path "$stage\app" -Force | Out-Null
 New-Item -ItemType Directory -Path "$stage\node" -Force | Out-Null
 
 Copy-Item "$root\README.md" "$stage\README.txt"
+if (Test-Path "$root\README.ru.md") { Copy-Item "$root\README.ru.md" "$stage\README.ru.txt" }
 Copy-Item "$root\LICENSE.txt" "$stage\LICENSE.txt"
 Copy-Item "$root\PRIVACY.md" "$stage\PRIVACY.txt"
 Copy-Item "$root\SECURITY.md" "$stage\SECURITY.txt"
@@ -103,7 +104,31 @@ if ($adbLinux) {
   Write-Warning "adb для Linux не найден — приложение возьмёт adb из PATH"
 }
 
-# ─── 6. Архив ───
+# ─── 6. aapt2 — имена и иконки приложений ───
+Step "aapt2 (имена и иконки приложений)"
+$aapt2Dir = Join-Path (Join-Path $root 'tools') 'aapt2'
+$aapt2Linux = Join-Path $aapt2Dir 'aapt2-linux'
+if (-not (Test-Path $aapt2Linux)) {
+  $aapt2Jar = Join-Path $dl 'aapt2-linux.jar'
+  if (-not (Test-Path $aapt2Jar)) {
+    & curl.exe -L --fail -sS -o $aapt2Jar "https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2/8.6.1-11315950/aapt2-8.6.1-11315950-linux.jar"
+  }
+  New-Item -ItemType Directory -Path $aapt2Dir -Force | Out-Null
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  $jar = [System.IO.Compression.ZipFile]::OpenRead($aapt2Jar)
+  try {
+    $entry = $jar.Entries | Where-Object { $_.Name -eq 'aapt2' } | Select-Object -First 1
+    if (-not $entry) { throw "В архиве aapt2 не найден бинарник aapt2" }
+    [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $aapt2Linux, $true)
+    $notice = $jar.Entries | Where-Object { $_.Name -eq 'NOTICE' } | Select-Object -First 1
+    if ($notice) { [System.IO.Compression.ZipFileExtensions]::ExtractToFile($notice, (Join-Path $aapt2Dir 'NOTICE'), $true) }
+  } finally { $jar.Dispose() }
+}
+New-Item -ItemType Directory -Path "$stage\app\tools\aapt2" -Force | Out-Null
+Copy-Item $aapt2Linux "$stage\app\tools\aapt2\aapt2" -Force
+if (Test-Path (Join-Path $aapt2Dir 'NOTICE')) { Copy-Item (Join-Path $aapt2Dir 'NOTICE') "$stage\app\tools\aapt2\NOTICE" -Force }
+
+# ─── 7. Архив ───
 Step "Упаковка tar.gz"
 $tarName = "ADB-Center-linux-x64-$Version.tar.gz"
 $tarPath = Join-Path $dist $tarName
@@ -112,6 +137,10 @@ $parent = Split-Path $stage -Parent
 Push-Location $parent
 & tar.exe -czf $tarPath 'linux-app'
 Pop-Location
+
+# Контрольные суммы релиза
+$checks = Join-Path $PSScriptRoot 'checksums.ps1'
+if (Test-Path $checks) { & $checks -Version $Version }
 
 Write-Host ""
 Write-Host ("ГОТОВО: {0} ({1:N1} МБ)" -f $tarPath, ((Get-Item $tarPath).Length / 1MB)) -ForegroundColor Green

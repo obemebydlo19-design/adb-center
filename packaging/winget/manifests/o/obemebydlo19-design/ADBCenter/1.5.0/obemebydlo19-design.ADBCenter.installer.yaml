@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.12.0.schema.json
+# Установщик: NSIS (build/installer.nsi).
+#   * InstallDir = $PROGRAMFILES64\ADB Center, RequestExecutionLevel admin -> per-machine.
+#   * Тихий режим NSIS: /S (регистр важен, других ключей установщик не понимает).
+#   * /D=<путь> поддерживается, но должен идти последним и БЕЗ кавычек, поэтому
+#     произвольный --location в манифесте не объявляем (winget может передать путь
+#     в кавычках, а NSIS это ломает). См. packaging/winget/README.md.
+#   * Uninstall: <INSTDIR>\Uninstall.exe /S (QuietUninstallString в installer.nsi).
+
+PackageIdentifier: obemebydlo19-design.ADBCenter
+PackageVersion: 1.5.0
+InstallerType: nullsoft
+Scope: machine
+ElevationRequirement: elevatesSelf
+UpgradeBehavior: install
+InstallModes:
+- interactive
+- silent
+- silentWithProgress
+InstallerSwitches:
+  Silent: /S
+  SilentWithProgress: /S
+  # InstallLocation намеренно не задан: NSIS требует /D=<путь> без кавычек и
+  # последним аргументом, winget этого не гарантирует.
+  # InstallLocation: /D=<INSTALLPATH>
+UnsupportedArguments:
+- location
+Dependencies:
+  PackageDependencies:
+  - PackageIdentifier: Microsoft.EdgeWebView2Runtime
+ReleaseDate: 2026-12-05
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/obemebydlo19-design/adb-center/releases/download/v1.5.0/ADB-Center-Setup-1.5.0.exe
+  InstallerSha256: __SHA256__
+  AppsAndFeaturesEntries:
+  - DisplayName: ADB Center
+    Publisher: ADB Center
+    DisplayVersion: 1.5.0
+ManifestType: installer
+ManifestVersion: 1.12.0

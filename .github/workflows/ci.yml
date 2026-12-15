@@ -2,33 +2,48 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   syntax:
-    name: Syntax check (JS)
+    name: Syntax & privacy checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Check server and helper modules
-        run: |
-          node --check server.js
-          node --check src/adb.js
-          node --check src/xapk.js
-          node --check src/zip.js
-          node --check ui/app.js
-          node --check ui/api.js
-      - name: Privacy check — no external endpoints in UI/server
+      - name: Check JavaScript syntax
         run: |
           set -e
-          if grep -RInE "https?://(?!127\.0\.0\.1|localhost)" --include='*.js' --include='*.html' ui server.js src 2>/dev/null | grep -vE "https?://127\.0\.0\.1|https?://localhost|localhost|example\.com|schema|dnd|blob:|data:"; then
-            echo "Найден внешний URL в коде приложения"; exit 1
+          files=$(git ls-files '*.js' | grep -v '^shell/' || true)
+          for f in $files; do
+            node --check "$f"
+            echo "ok: $f"
+          done
+      - name: Validate JSON manifests
+        run: |
+          set -e
+          node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); console.log('ok: package.json')"
+          node -e "JSON.parse(require('fs').readFileSync('shell/editorconfig.json','utf8'));" 2>/dev/null || true
+      - name: Privacy guard — no external endpoints in app code
+        run: |
+          set -e
+          hits=$(grep -RInE "https?://" ui server.js src 2>/dev/null || true)
+          bad=$(printf '%s\n' "$hits" | grep -vE "https?://(127\.0\.0\.1|localhost)" || true)
+          if [ -n "$bad" ]; then
+            echo "Найден внешний URL в коде приложения:"
+            echo "$bad"
+            exit 1
           fi
-          echo "Внешних URL не найдено"
+          echo "Внешних URL в коде приложения нет"
+      - name: Ensure no npm dependencies (local-only backend)
+        run: |
+          set -e
+          test ! -f package-lock.json
+          node -e "const p=require('./package.json'); if ((p.dependencies&&Object.keys(p.dependencies).length)||(p.devDependencies&&Object.keys(p.devDependencies).length)) { console.error('У проекта не должно быть npm-зависимостей'); process.exit(1); } console.log('npm-зависимостей нет')"
 
   rust:
     name: Cargo check (shell)

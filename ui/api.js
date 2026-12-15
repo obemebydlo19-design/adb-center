@@ -139,6 +139,11 @@
     apps: (serial) => get('/api/device/apps' + qs({ serial })),
     appDetails: (serial, pkg) => get('/api/device/app' + qs({ serial, pkg })),
     appAction: (serial, packages, action) => post('/api/device/app-action', { serial, packages, action }),
+    appMeta: (serial, pkg) => get('/api/device/app-meta' + qs({ serial, pkg })),
+    // Иконка отдаётся тем же бинарным способом, что и файлы галереи: <img src> с токеном.
+    appIconUrl: (serial, pkg, bust) => '/api/device/app-icon' + qs({ serial, pkg, v: bust || '', token: API_TOKEN }),
+    appExport: (serial, packages) => post('/api/device/app-export', { serial, packages }),
+    debloat: (serial) => get('/api/device/debloat' + qs({ serial })),
     stats: (serial) => get('/api/device/stats' + qs({ serial })),
     tweak: (serial, key, value) => post('/api/device/tweak', { serial, key, value }),
     fileOp: (serial, op, pathToFile, target) => post('/api/device/file-op', { serial, op, path: pathToFile, target }),

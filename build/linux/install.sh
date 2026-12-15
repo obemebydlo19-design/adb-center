@@ -17,6 +17,7 @@ for f in adb-center install.sh uninstall.sh adb-center-shell; do
 done
 [ -f "$DEST/node/node" ] && $SUDO chmod +x "$DEST/node/node"
 [ -f "$DEST/app/tools/platform-tools/adb" ] && $SUDO chmod +x "$DEST/app/tools/platform-tools/adb"
+[ -f "$DEST/app/tools/aapt2/aapt2" ] && $SUDO chmod +x "$DEST/app/tools/aapt2/aapt2"
 
 $SUDO ln -sf "$DEST/adb-center" /usr/bin/adb-center
 $SUDO install -Dm644 "$DEST/adb-center.desktop" /usr/share/applications/adb-center.desktop

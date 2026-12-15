@@ -8,6 +8,15 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const api = window.api;
 
+/* Настройка «загружать иконки и названия» хранится в браузере, а не на сервере. */
+const APP_META_AUTO_KEY = 'adbcenter.appmeta.auto';
+function readAppMetaAuto() {
+  try { return localStorage.getItem(APP_META_AUTO_KEY) !== '0'; } catch (_) { return true; }
+}
+function saveAppMetaAuto(on) {
+  try { localStorage.setItem(APP_META_AUTO_KEY, on ? '1' : '0'); } catch (_) {}
+}
+
 const S = {
   app: null,
   settings: null,
@@ -28,7 +37,14 @@ const S = {
   termIndex: -1,
   files: { path: '/sdcard', entries: [] },
   drawerTab: 'overview',
-  apps: { serial: null, list: [], filter: 'all', query: '', selected: new Set(), loaded: false, loading: false },
+  apps: {
+    serial: null, list: [], filter: 'all', query: '', selected: new Set(), loaded: false, loading: false,
+    byPkg: new Map(), filtered: [],
+    meta: new Map(),        // pkg → {loading, loaded, label, hasIcon, iconUrl, versionName, versionCode, error}
+    metaQueue: [], metaPumping: false, metaGoal: new Set(), metaAuto: readAppMetaAuto(),
+    metaProgressVisible: false,
+    debloat: { serial: null, presets: [], loaded: false },
+  },
   gallery: { serial: null, path: '/sdcard/DCIM', items: [], visible: 60 },
   monitor: { serial: null, timer: null },
   qr: { timer: null, drawn: false },
@@ -658,7 +674,7 @@ function showModal(opts) {
   modal.innerHTML = `
     <div class="modal-head">
       <div>
-        ${opts.icon ? `<div class="modal-icon"><svg class="icon"><use href="#${opts.icon}"/></svg></div>` : ''}
+        ${opts.iconUrl ? `<div class="modal-icon app-media"><img src="${esc(opts.iconUrl)}" alt="" /></div>` : (opts.icon ? `<div class="modal-icon"><svg class="icon"><use href="#${opts.icon}"/></svg></div>` : '')}
         <h3>${esc(opts.title || '')}</h3>
         ${opts.subtitle ? `<p>${esc(opts.subtitle)}</p>` : ''}
       </div>
@@ -1376,6 +1392,17 @@ function bindEvents() {
   if (appsFilter) appsFilter.addEventListener('change', () => { S.apps.filter = appsFilter.value; renderApps(); });
   const appsRefresh = $('#appsRefresh');
   if (appsRefresh) appsRefresh.addEventListener('click', () => loadApps(true));
+  const appsMetaLoad = $('#appsMetaLoad');
+  if (appsMetaLoad) appsMetaLoad.addEventListener('click', () => loadAllAppsMeta());
+  const appsMetaAuto = $('#appsMetaAuto');
+  if (appsMetaAuto) {
+    appsMetaAuto.checked = !!S.apps.metaAuto;
+    appsMetaAuto.addEventListener('change', () => {
+      S.apps.metaAuto = !!appsMetaAuto.checked;
+      saveAppMetaAuto(S.apps.metaAuto);
+      if (S.apps.metaAuto) scheduleVisibleAppsMeta();
+    });
+  }
   const appsClearSel = $('#appsClearSel');
   if (appsClearSel) appsClearSel.addEventListener('click', () => { S.apps.selected.clear(); renderApps(); });
   const appsBatch = $('#appsBatch');
@@ -1386,6 +1413,7 @@ function bindEvents() {
       const action = b.dataset.batch;
       const pkgs = Array.from(S.apps.selected);
       if (!pkgs.length) return;
+      if (action === 'export') { exportApps(pkgs); return; }
       const labels = { disable: 'Отключить выбранные приложения?', enable: 'Включить выбранные приложения?', clear: 'Очистить данные выбранных приложений?', uninstall: 'Удалить выбранные приложения?' };
       runAppAction(pkgs, action, labels[action] || '');
     });
@@ -1538,6 +1566,18 @@ async function loadApps(force) {
   const serial = S.selected;
   if (!serial) return;
   if (!force && S.apps.serial === serial && S.apps.loaded) { renderApps(); return; }
+  if (S.apps.serial !== serial) {
+    // Сменилось устройство — названия, иконки и пресеты прошлого устройства неактуальны.
+    S.apps.meta.clear();
+    S.apps.metaQueue = [];
+    S.apps.metaGoal.clear();
+    S.apps.metaPumping = false;
+    S.apps.metaProgressVisible = false;
+    S.apps.debloat = { serial: null, presets: [], loaded: false };
+    const prog = $('#appsMetaProgress');
+    if (prog) prog.textContent = '';
+    renderDebloatPanel();
+  }
   S.apps.serial = serial;
   S.apps.loaded = false;
   S.apps.loading = true;
@@ -1545,6 +1585,7 @@ async function loadApps(force) {
   $('#appsManager').innerHTML = '<div class="mdns-empty">Загружаю список приложений…</div>';
   const res = await api.apps(serial);
   S.apps.loading = false;
+  if (S.apps.serial !== serial) return;
   if (!res.ok) {
     $('#appsManager').innerHTML = '<div class="mdns-empty">Не удалось получить список: ' + esc(res.message || '') + '</div>';
     return;
@@ -1552,37 +1593,55 @@ async function loadApps(force) {
   S.apps.list = res.apps || [];
   S.apps.loaded = true;
   renderApps();
+  loadDebloat(serial);
 }
 
-function appsFilteredList() {
-  const q = (S.apps.query || '').toLowerCase();
-  return S.apps.list.filter((a) => {
-    if (q && !a.pkg.toLowerCase().includes(q)) return false;
-    if (S.apps.filter === 'user' && a.system) return false;
-    if (S.apps.filter === 'system' && !a.system) return false;
-    if (S.apps.filter === 'disabled' && a.enabled) return false;
-    if (S.apps.filter === 'enabled' && !a.enabled) return false;
-    return true;
-  });
+/* ─── Названия и иконки приложений (src/appmeta.js через API) ─── */
+const APP_META_AUTO_COUNT = 60;   // сколько видимых строк догружаем автоматически
+const APP_META_ALL_LIMIT = 500;   // предел кнопки «Загрузить названия»
+const APP_META_BATCH = 5;         // пакетов в одной порции
+const APP_META_CONCURRENCY = 2;   // одновременных запросов к серверу
+
+function appMetaInfo(pkg) {
+  return S.apps.meta.get(pkg) || null;
 }
 
-function renderApps() {
-  const list = appsFilteredList();
-  $('#appsCount').textContent = list.length + ' из ' + S.apps.list.length;
-  const box = $('#appsManager');
-  if (!list.length) {
-    box.innerHTML = '<div class="mdns-empty">Ничего не найдено</div>';
-    updateAppsBatch();
-    return;
-  }
-  box.innerHTML = list.slice(0, 500).map((a) => `
+function appDisplayName(a) {
+  const m = appMetaInfo(a.pkg);
+  return (m && m.label) || a.pkg;
+}
+
+function appInitial(name) {
+  const t = String(name || '?').trim();
+  return (t.charAt(0) || '?').toUpperCase();
+}
+
+function appIconMarkup(a) {
+  const m = appMetaInfo(a.pkg);
+  const display = appDisplayName(a);
+  const img = m && m.hasIcon && m.iconUrl
+    ? `<img class="app-icon-img" src="${esc(m.iconUrl)}" alt="" loading="lazy" />`
+    : '';
+  return `<span class="app-icon"><span class="app-icon-letter">${esc(appInitial(display))}</span>${img}</span>`;
+}
+
+function appRowHtml(a) {
+  const m = appMetaInfo(a.pkg);
+  const label = (m && m.label) || '';
+  const version = (m && m.versionName) || '';
+  return `
     <div class="app-item ${S.apps.selected.has(a.pkg) ? 'selected' : ''}" data-pkg="${esc(a.pkg)}">
       <input type="checkbox" class="app-check" data-check="${esc(a.pkg)}" ${S.apps.selected.has(a.pkg) ? 'checked' : ''} />
+      ${appIconMarkup(a)}
       <div class="app-info">
+        <div class="app-label" title="${esc(label || a.pkg)}">${esc(label || a.pkg)}</div>
         <div class="app-pkg" title="${esc(a.pkg)}">${esc(a.pkg)}</div>
         <div class="app-meta">
           <span class="app-badge ${a.system ? 'sys' : 'user'}">${a.system ? 'системное' : 'пользовательское'}</span>
           ${a.enabled ? '' : '<span class="app-badge off">отключено</span>'}
+          ${version ? `<span class="app-badge ver">v${esc(version)}</span>` : ''}
+          ${m && m.loading ? '<span class="app-badge load" title="Загружаю название…">…</span>' : ''}
+          ${m && m.error ? `<span class="app-badge load" title="${esc(m.error)}">без названия</span>` : ''}
         </div>
       </div>
       <div class="app-actions">
@@ -1591,8 +1650,176 @@ function renderApps() {
         <button class="icon-btn" data-app-act="${a.enabled ? 'disable' : 'enable'}" title="${a.enabled ? 'Отключить' : 'Включить'}"><svg class="icon"><use href="#${a.enabled ? 'i-power' : 'i-zap'}"/></svg></button>
         <button class="icon-btn" data-app-act="details" title="Подробнее"><svg class="icon"><use href="#i-info"/></svg></button>
       </div>
-    </div>`).join('');
+    </div>`;
+}
+
+/* CSP запрещает inline-обработчики — ошибку загрузки иконки гасим слушателем. */
+function wireAppIcon(img) {
+  if (!img || img.dataset.wired) return;
+  img.dataset.wired = '1';
+  img.addEventListener('error', () => { try { img.remove(); } catch (_) {} });
+}
+
+function updateAppRow(pkg) {
+  const a = S.apps.byPkg.get(pkg);
+  const box = $('#appsManager');
+  if (!a || !box) return;
+  const el = box.querySelector('.app-item[data-pkg="' + cssEscape(pkg) + '"]');
+  if (!el) return;
+  const holder = document.createElement('div');
+  holder.innerHTML = appRowHtml(a).trim();
+  const next = holder.firstElementChild;
+  if (!next) return;
+  el.replaceWith(next);
+  next.querySelectorAll('img.app-icon-img').forEach(wireAppIcon);
+}
+
+function appsFilteredList() {
+  const q = (S.apps.query || '').toLowerCase();
+  const decorated = [];
+  S.apps.list.forEach((a, index) => {
+    const m = appMetaInfo(a.pkg);
+    const label = (m && m.label) || '';
+    if (q && !a.pkg.toLowerCase().includes(q) && !label.toLowerCase().includes(q)) return;
+    if (S.apps.filter === 'user' && a.system) return;
+    if (S.apps.filter === 'system' && !a.system) return;
+    if (S.apps.filter === 'disabled' && a.enabled) return;
+    if (S.apps.filter === 'enabled' && !a.enabled) return;
+    decorated.push({ a, index, key: (label || a.pkg).toLocaleLowerCase('ru') });
+  });
+  // Сортировка по человеческому имени (иначе по пакету), стабильно по исходному порядку.
+  decorated.sort((x, y) => {
+    const c = x.key.localeCompare(y.key, 'ru');
+    return c !== 0 ? c : x.index - y.index;
+  });
+  return decorated.map((d) => d.a);
+}
+
+function renderApps() {
+  S.apps.byPkg = new Map(S.apps.list.map((a) => [a.pkg, a]));
+  const list = appsFilteredList();
+  S.apps.filtered = list;
+  $('#appsCount').textContent = list.length + ' из ' + S.apps.list.length;
+  const box = $('#appsManager');
+  if (!list.length) {
+    box.innerHTML = '<div class="mdns-empty">Ничего не найдено</div>';
+    updateAppsBatch();
+    return;
+  }
+  box.innerHTML = list.slice(0, APP_META_ALL_LIMIT).map(appRowHtml).join('');
+  box.querySelectorAll('img.app-icon-img').forEach(wireAppIcon);
   updateAppsBatch();
+  if (S.apps.metaAuto) scheduleVisibleAppsMeta();
+}
+
+function scheduleVisibleAppsMeta() {
+  const shown = (S.apps.filtered || []).slice(0, APP_META_AUTO_COUNT);
+  if (shown.length) queueAppsMeta(shown.map((a) => a.pkg));
+}
+
+function queueAppsMeta(pkgs, opts = {}) {
+  if (!S.apps.serial || !pkgs || !pkgs.length) return;
+  let added = 0;
+  for (const pkg of pkgs) {
+    if (!pkg) continue;
+    const have = S.apps.meta.get(pkg);
+    if (have && !(opts.force && have.error)) continue;
+    S.apps.meta.set(pkg, { loading: true, loaded: false, label: '', hasIcon: false });
+    S.apps.metaGoal.add(pkg);
+    S.apps.metaQueue.push(pkg);
+    added++;
+  }
+  if (added) pumpAppsMeta();
+}
+
+async function pumpAppsMeta() {
+  if (S.apps.metaPumping) return;
+  S.apps.metaPumping = true;
+  try {
+    while (S.apps.metaQueue.length) {
+      const batch = [];
+      while (batch.length < APP_META_BATCH && S.apps.metaQueue.length) {
+        const pkg = S.apps.metaQueue.shift();
+        const entry = S.apps.meta.get(pkg);
+        if (!entry || !entry.loading) continue;
+        batch.push(pkg);
+      }
+      if (!batch.length) break;
+      await runAppMetaPool(batch, APP_META_CONCURRENCY);
+      updateAppsMetaProgress();
+    }
+  } finally {
+    S.apps.metaPumping = false;
+    updateAppsMetaProgress();
+  }
+}
+
+async function runAppMetaPool(pkgs, limit) {
+  const queue = pkgs.slice();
+  const worker = async () => {
+    while (queue.length) await loadOneAppMeta(queue.shift());
+  };
+  const count = Math.min(limit, queue.length);
+  const workers = [];
+  for (let i = 0; i < count; i++) workers.push(worker());
+  await Promise.all(workers);
+}
+
+async function loadOneAppMeta(pkg) {
+  const serial = S.apps.serial;
+  if (!serial) return;
+  let res;
+  try { res = await api.appMeta(serial, pkg); } catch (e) { res = { ok: false, message: String((e && e.message) || e) }; }
+  if (S.apps.serial !== serial) return;
+  if (!res || !res.ok) {
+    S.apps.meta.set(pkg, {
+      loading: false, loaded: false, label: '', hasIcon: false,
+      error: (res && res.message) || 'Не удалось получить название',
+    });
+  } else {
+    const versionCode = res.versionCode || '';
+    S.apps.meta.set(pkg, {
+      loading: false, loaded: true,
+      label: res.label || '',
+      versionName: res.versionName || '',
+      versionCode,
+      hasIcon: !!res.hasIcon,
+      iconUrl: res.hasIcon ? api.appIconUrl(serial, pkg, versionCode || '1') : '',
+      cached: !!res.cached,
+    });
+  }
+  updateAppRow(pkg);
+  updateAppsMetaProgress();
+}
+
+function updateAppsMetaProgress() {
+  const el = $('#appsMetaProgress');
+  if (!el) return;
+  if (!S.apps.metaProgressVisible) { el.textContent = ''; return; }
+  const goal = S.apps.metaGoal;
+  let done = 0;
+  for (const pkg of goal) {
+    const m = S.apps.meta.get(pkg);
+    if (m && (m.loaded || m.error)) done++;
+  }
+  el.textContent = done + '/' + goal.size + (goal.size && done >= goal.size ? ' · готово' : '');
+}
+
+function loadAllAppsMeta() {
+  if (!S.apps.serial || !S.apps.list.length) {
+    toast({ kind: 'warn', text: 'Сначала откройте список приложений устройства' });
+    return;
+  }
+  const source = (S.apps.filtered && S.apps.filtered.length ? S.apps.filtered : S.apps.list)
+    .slice(0, APP_META_ALL_LIMIT);
+  S.apps.metaProgressVisible = true;
+  queueAppsMeta(source.map((a) => a.pkg), { force: true });
+  updateAppsMetaProgress();
+  if (!S.apps.metaQueue.length && !S.apps.metaPumping) {
+    toast({ kind: 'ok', text: 'Названия уже загружены', timeout: 2200 });
+  } else {
+    toast({ kind: 'info', text: 'Загружаю названия: ' + source.length, timeout: 2200 });
+  }
 }
 
 function updateAppsBatch() {
@@ -1641,12 +1868,52 @@ async function doAppAction(packages, action) {
   await loadApps(true);
 }
 
+/* ─── Экспорт APK (base + splits) ─── */
+async function exportApps(pkgs) {
+  const serial = S.selected;
+  const list = (pkgs || []).filter(Boolean);
+  if (!serial || !list.length) return;
+  toast({ kind: 'info', text: 'Экспортирую APK: ' + list.length + '…', timeout: 2200 });
+  let res;
+  try { res = await api.appExport(serial, list); } catch (e) { res = { ok: false, message: String((e && e.message) || e) }; }
+  if (res && res.ok) {
+    toast({ kind: 'ok', text: 'APK сохранены: ' + list.length, sub: res.dir || '', timeout: 9000 });
+    return;
+  }
+  const failed = ((res && res.items) || []).filter((i) => !(i.files && i.files.length));
+  const reason = (res && res.message) || (failed[0] ? failed[0].pkg + ': ' + (failed[0].error || 'ошибка') : '');
+  toast({ kind: 'warn', text: 'Не удалось сохранить APK', sub: reason, timeout: 9000 });
+}
+
 function showAppDetails(pkg) {
   const serial = S.selected;
-  api.appDetails(serial, pkg).then((d) => {
+  if (!serial) return;
+  (async () => {
+    let m = S.apps.meta.get(pkg);
+    if (!m || !m.loaded) {
+      try {
+        const r = await api.appMeta(serial, pkg);
+        if (r && r.ok) {
+          m = {
+            loading: false, loaded: true, label: r.label || '', versionName: r.versionName || '',
+            versionCode: r.versionCode || '', hasIcon: !!r.hasIcon,
+            iconUrl: r.hasIcon ? api.appIconUrl(serial, pkg, r.versionCode || '1') : '',
+          };
+          S.apps.meta.set(pkg, m);
+          updateAppRow(pkg);
+        }
+      } catch (_) {}
+    }
+    let d = {};
+    try { d = (await api.appDetails(serial, pkg)) || {}; } catch (_) { d = {}; }
+    const label = (m && m.label) || pkg;
+    const iconUrl = (m && m.hasIcon && m.iconUrl) ? m.iconUrl : '';
+    const versionName = d.versionName || (m && m.versionName) || '';
+    const versionCode = d.versionCode || (m && m.versionCode) || '';
     const rows = [
       ['Пакет', pkg],
-      ['Версия', (d.versionName || '—') + (d.versionCode ? ' (' + d.versionCode + ')' : '')],
+      ['Название', label !== pkg ? label : ''],
+      ['Версия', (versionName || '—') + (versionCode ? ' (' + versionCode + ')' : '')],
       ['SDK', (d.minSdk ? 'min ' + d.minSdk : '') + (d.targetSdk ? ' · target ' + d.targetSdk : '')],
       ['Путь', d.codePath || '—'],
       ['Данные', d.dataDir || '—'],
@@ -1656,19 +1923,116 @@ function showAppDetails(pkg) {
       ['Флаги', d.flags || '—'],
     ].filter((r) => r[1]);
     showModal({
-      title: pkg,
-      subtitle: 'Информация о приложении',
+      title: label,
+      subtitle: label !== pkg ? pkg + ' · информация о приложении' : 'Информация о приложении',
       icon: 'i-apps',
+      iconUrl,
       wide: true,
       body: rows.map(([k, v]) => `<div class="about-row"><span>${esc(k)}</span><b class="path" style="max-width:70%">${esc(v)}</b></div>`).join('') +
-        `<div class="hint" style="margin-top:6px"><svg class="icon"><use href="#i-info"/></svg><span>«Экспорт APK» сохранит установочный файл в «Загрузки/ADB Center/APK».</span></div>`,
+        `<div class="hint" style="margin-top:6px"><svg class="icon"><use href="#i-info"/></svg><span>«Экспорт APK» сохранит установочный файл (base и сплиты) в «Загрузки/ADB Center/APK/&lt;модель&gt;-&lt;дата&gt;/&lt;пакет&gt;».</span></div>`,
       actions: [
-        { label: 'Экспорт APK', onClick: async () => { await doAppAction([pkg], 'export'); return false; } },
+        { label: 'Экспорт APK', onClick: async () => { await exportApps([pkg]); return false; } },
         { label: 'Очистить данные', onClick: async () => { await doAppAction([pkg], 'clear'); return false; } },
         { label: 'Удалить', danger: true, onClick: async () => { await doAppAction([pkg], 'uninstall'); return false; } },
         { label: 'Закрыть', primary: true },
       ],
     });
+  })();
+}
+
+/* ═══════════ Debloat: пресеты отключаемых приложений ═══════════ */
+
+async function loadDebloat(serial) {
+  if (!serial) return;
+  if (S.apps.debloat.serial === serial && S.apps.debloat.loaded) { renderDebloatPanel(); return; }
+  S.apps.debloat.serial = serial;
+  S.apps.debloat.loaded = false;
+  let res = { ok: false, presets: [] };
+  try { res = await api.debloat(serial); } catch (_) {}
+  if (S.apps.debloat.serial !== serial) return;
+  S.apps.debloat.presets = (res && res.ok && Array.isArray(res.presets)) ? res.presets : [];
+  S.apps.debloat.loaded = true;
+  renderDebloatPanel();
+}
+
+function renderDebloatPanel() {
+  const panel = $('#debloatPanel');
+  const chips = $('#debloatChips');
+  if (!panel || !chips) return;
+  // Показываем только пресеты, часть пакетов которых реально установлена на устройстве.
+  const presets = (S.apps.debloat.presets || []).filter((p) => p && p.installedCount > 0);
+  if (!presets.length) {
+    panel.classList.add('hidden');
+    chips.innerHTML = '';
+    return;
+  }
+  panel.classList.remove('hidden');
+  chips.innerHTML = presets.map((p) => `
+    <button class="debloat-chip ${p.level === 'risky' ? 'risky' : ''}" data-preset="${esc(p.id)}" title="${esc(p.description || '')}">
+      <span class="debloat-chip-title">${esc(p.title)}</span>
+      <span class="debloat-chip-count">${p.installedCount}</span>
+    </button>`).join('');
+  chips.querySelectorAll('[data-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = presets.find((p) => p.id === btn.dataset.preset);
+      if (preset) showDebloatModal(preset);
+    });
+  });
+}
+
+function showDebloatModal(preset) {
+  const serial = S.selected;
+  if (!serial) return;
+  const installed = (preset.installed || []).slice().sort((a, b) => {
+    const ra = a.risky ? 1 : 0;
+    const rb = b.risky ? 1 : 0;
+    if (ra !== rb) return ra - rb;
+    return String(a.title || a.pkg).localeCompare(String(b.title || b.pkg), 'ru');
+  });
+  const rows = installed.map((it) => `
+    <label class="debloat-item">
+      <input type="checkbox" class="debloat-check" data-pkg="${esc(it.pkg)}" ${it.risky ? '' : 'checked'} />
+      <span class="debloat-item-text">
+        <b>${esc(it.title || it.pkg)}</b>
+        <small>${esc(it.pkg)}${it.action === 'uninstall' ? ' · можно удалить' : ''}</small>
+      </span>
+      ${it.risky ? '<span class="app-badge off">рискованно</span>' : ''}
+    </label>`).join('');
+  showModal({
+    title: preset.title || 'Оптимизация',
+    subtitle: (preset.installedCount || installed.length) + ' из ' + (preset.totalCount || installed.length) + ' приложений установлено',
+    icon: 'i-zap',
+    wide: true,
+    body: `${preset.description ? `<p class="debloat-desc">${esc(preset.description)}</p>` : ''}
+      <div class="hint"><svg class="icon"><use href="#i-info"/></svg><span>Для системных приложений доступно только <b>отключение</b> — это обратимо: включить обратно можно на этой же вкладке. Рискованные пункты не отмечены по умолчанию.</span></div>
+      <div class="debloat-list">${rows || '<div class="mdns-empty">Нет установленных пакетов из этого пресета</div>'}</div>`,
+    actions: [
+      { label: 'Отмена' },
+      {
+        label: 'Отключить выбранные', primary: true, onClick: async (modal) => {
+          const picks = $$('.debloat-check', modal).filter((cb) => cb.checked).map((cb) => cb.dataset.pkg);
+          if (!picks.length) {
+            toast({ kind: 'warn', text: 'Не выбрано ни одного приложения' });
+            return true;
+          }
+          toast({ kind: 'info', text: 'Отключаю: ' + picks.length + '…', timeout: 2000 });
+          let res;
+          try { res = await api.appAction(serial, picks, 'disable'); } catch (e) { res = { ok: false, results: [], message: String((e && e.message) || e) }; }
+          const results = (res && res.results) || [];
+          const okCount = results.filter((r) => r.ok).length;
+          const fail = results.filter((r) => !r.ok);
+          toast({
+            kind: res && res.ok ? 'ok' : 'warn',
+            text: 'Отключено: ' + okCount + ' из ' + picks.length,
+            sub: fail.length ? fail.slice(0, 2).map((r) => r.pkg + ': ' + r.message).join('; ') : '',
+            timeout: 7000,
+          });
+          S.apps.selected.clear();
+          await loadApps(true);
+          return false;
+        },
+      },
+    ],
   });
 }
 
@@ -2094,3 +2458,81 @@ init().catch((e) => {
   document.body.insertAdjacentHTML('beforeend',
     `<div style="position:fixed;inset:auto 20px 20px auto;padding:14px 16px;background:#2a1215;color:#ffb3bd;border:1px solid #7a2630;border-radius:12px;font:13px system-ui;z-index:999">Ошибка запуска интерфейса: ${esc(e.message)}</div>`);
 });
+
+/* ═══ v1.5 «Aurora 3D» — сцена, 3D-наклон карточек, переключение разделов ═══ */
+(() => {
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Декоративная сцена: аврора, перспективный пол, парящий 3D-куб.
+  try {
+    if (!document.querySelector('.fx-aurora')) {
+      const stage = document.createElement('div');
+      stage.className = 'fx-aurora';
+      stage.setAttribute('aria-hidden', 'true');
+      stage.innerHTML = '<i></i><i></i><i></i><i></i><div class="fx-floor"></div><div class="fx-cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+      document.body.insertBefore(stage, document.body.firstChild);
+    }
+  } catch (_) {}
+
+  if (reduce) return;
+
+  // 1) 3D-наклон карточек под курсором + «прожектор».
+  const SELECTOR = '.device-card, .card, .app-item, .tool-card, .stat-card, .action-tile, .file-row';
+  let current = null;
+  const resetTilt = (el) => {
+    if (!el) return;
+    el.style.transform = '';
+    el.style.removeProperty('--mx');
+    el.style.removeProperty('--my');
+  };
+  document.addEventListener('pointermove', (e) => {
+    const el = e.target && e.target.closest ? e.target.closest(SELECTOR) : null;
+    if (current && current !== el) resetTilt(current);
+    current = el;
+    if (!el) return;
+    // Не наклоняем строки, внутри которых открыт список/модалка — только карточки.
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    el.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+    el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+    const max = el.classList.contains('app-item') || el.classList.contains('file-row') ? 1.2 : 4.2;
+    el.style.transform =
+      'perspective(900px) rotateX(' + ((0.5 - py) * max * 2).toFixed(2) + 'deg) rotateY(' +
+      ((px - 0.5) * max * 2).toFixed(2) + 'deg) translateZ(0) translateY(-1px)';
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { if (current) { resetTilt(current); current = null; } }, { passive: true });
+  document.addEventListener('pointercancel', () => { if (current) { resetTilt(current); current = null; } }, { passive: true });
+  // При уходе из окна/смене фокуса сбрасываем наклон, чтобы карточка не «залипла».
+  window.addEventListener('blur', () => { if (current) { resetTilt(current); current = null; } });
+
+  // 2) Параллакс сцены за курсором (очень мягкий).
+  const stage = document.querySelector('.fx-aurora');
+  let raf = 0;
+  document.addEventListener('pointermove', (e) => {
+    if (!stage || raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const x = (e.clientX / window.innerWidth - 0.5);
+      const y = (e.clientY / window.innerHeight - 0.5);
+      stage.style.transform = 'translate3d(' + (-x * 10).toFixed(1) + 'px,' + (-y * 8).toFixed(1) + 'px,0)';
+    });
+  }, { passive: true });
+
+  // 3) Смена раздела / вкладки — 3D-въезд контента.
+  document.addEventListener('click', (e) => {
+    const target = e.target && e.target.closest ? e.target.closest('.nav-item, .tabs button, [data-tab], [data-view]') : null;
+    if (!target) return;
+    const main = document.querySelector('.main');
+    if (!main) return;
+    main.classList.remove('fx-switch');
+    // Перезапуск анимации.
+    void main.offsetWidth;
+    main.classList.add('fx-switch');
+    setTimeout(() => main.classList.remove('fx-switch'), 520);
+  }, true);
+
+  // 4) Лёгкий «разлёт» при появлении новых элементов списка (каскад задаётся в CSS).
+  //    Ничего не делаем — CSS nth-child достаточно.
+})();

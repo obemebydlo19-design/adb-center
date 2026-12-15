@@ -1,0 +1,142 @@
+name: Bug report / Баг-репорт
+description: Something does not work as expected / Что-то работает неправильно (RU/EN)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **RU** Спасибо за баг-репорт! Пожалуйста, проверьте, что такой проблемы ещё нет в
+        [списке issues](https://github.com/obemebydlo19-design/adb-center/issues), и заполните
+        поля ниже. Приложите журнал ADB: он экономит несколько кругов переписки.
+        **EN** Thanks for the report! Please check existing issues first and fill in the fields
+        below, including the ADB log — it saves a lot of back-and-forth.
+
+  - type: input
+    id: version
+    attributes:
+      label: Version / Версия ADB Center
+      description: |
+        RU: Настройки → «О приложении», или имя скачанного файла.
+        EN: Settings → About, or the name of the downloaded file.
+      placeholder: "1.5.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS / ОС
+      options:
+        - Windows 10
+        - Windows 11
+        - Linux (Ubuntu / Debian)
+        - Linux (Fedora / Arch / other)
+        - Other / Другая (напишите в поле «Actual behavior»)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: Install type / Способ установки
+      description: |
+        RU: Portable ZIP, установщик Windows или архив для Linux.
+        EN: Portable ZIP, Windows installer or Linux tarball.
+      options:
+        - Windows installer (Setup.exe)
+        - Windows portable ZIP
+        - Linux tar.gz (running from folder)
+        - Linux tar.gz (installed via install.sh)
+        - Built from source / Собрано из исходников
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device / Устройство
+      description: |
+        RU: Модель, производитель, Android-версия и тип устройства (телефон, планшет, ТВ-приставка, эмулятор).
+        EN: Model, vendor, Android version and device type (phone, tablet, TV box, emulator).
+      placeholder: "Samsung Galaxy A52, Android 13 / SberBox, Android 9"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection / Подключение
+      options:
+        - USB
+        - Wi-Fi: code pairing / Wi-Fi по коду
+        - Wi-Fi: QR pairing / Wi-Fi по QR
+        - Wi-Fi: connect by IP / Wi-Fi по IP
+        - Emulator / Эмулятор
+        - No device connected / Устройство не подключено
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Шаги воспроизведения
+      description: |
+        RU: Что вы нажимали и в каком порядке. Чем точнее, тем быстрее найдём причину.
+        EN: What exactly you clicked, in order.
+      placeholder: |
+        1. Connect the device over Wi-Fi
+        2. Open "Apps" → filter "System"
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior / Ожидаемое поведение
+      description: |
+        RU: Что должно было произойти.
+        EN: What you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior / Фактическое поведение
+      description: |
+        RU: Что произошло на самом деле, текст ошибки, скриншот (перетащите файл в поле).
+        EN: What actually happened, error text, screenshots (drag & drop into this field).
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: ADB log / Журнал ADB
+      description: |
+        RU: Нижняя панель «Журнал» → «Копировать», затем вставьте сюда. Полезно также
+        приложить вывод `adb devices -l`. Уберите из лога личные пути, серийные номера и
+        IP-адреса, если не хотите их публиковать.
+        EN: Bottom "Log" panel → Copy, then paste here. `adb devices -l` output is useful too.
+        Remove personal paths, serial numbers and IPs if you do not want them public.
+      render: shell
+      placeholder: |
+        info  ADB Center 1.5.0 · server on 127.0.0.1:54321 · win32/x64
+        info  adb: ...\tools\platform-tools\adb.exe
+        err   ...
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting / Перед отправкой
+      options:
+        - label: I use the latest release / Я использую последнюю версию
+          required: true
+        - label: I searched existing issues / Я проверил существующие issues
+          required: true
+        - label: The report contains no passwords, tokens or private data / В репорте нет паролей, токенов и личных данных
+          required: true

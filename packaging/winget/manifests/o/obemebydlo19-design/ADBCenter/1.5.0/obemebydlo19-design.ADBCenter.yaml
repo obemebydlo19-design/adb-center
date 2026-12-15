@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.version.1.12.0.schema.json
+# Версия пакета. Остальные файлы — в этом же каталоге:
+#   *.installer.yaml           — установщик Windows (NSIS)
+#   *.locale.en-US.yaml        — карточка пакета на английском
+#   *.locale.ru-RU.yaml        — карточка пакета на русском
+# Обновлять версию/URL — вручную, хэш — скриптом packaging/update-hashes.ps1.
+
+PackageIdentifier: obemebydlo19-design.ADBCenter
+PackageVersion: 1.5.0
+DefaultLocale: en-US
+ManifestType: version
+ManifestVersion: 1.12.0
