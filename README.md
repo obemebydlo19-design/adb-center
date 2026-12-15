@@ -24,6 +24,11 @@
   <img src="assets/screenshots/devices.png" alt="ADB Center main window: a device connected over Wi-Fi and the screen mirroring button" width="88%"/>
 </p>
 
+<p align="center">
+  <a href="media/ADB-Center-Trailer-1.6.0.mp4"><img src="media/trailer-poster.jpg" alt="ADB Center trailer — 48 seconds, 1080p, with sound" width="76%"/></a>
+</p>
+<p align="center"><sub><b>▶ Trailer</b> — 48 seconds, 1080p, with sound (MP4, ~15 MB) · <a href="media/ADB-Center-Trailer-1.6.0.mp4">watch / download</a></sub></p>
+
 ## Why ADB Center
 
 ADB gives you a lot of control over an Android device, but it only exists as a command line

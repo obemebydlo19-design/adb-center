@@ -24,6 +24,11 @@
   <img src="assets/screenshots/devices.png" alt="Главное окно ADB Center: устройство, подключённое по Wi-Fi, и кнопка запуска зеркала" width="88%"/>
 </p>
 
+<p align="center">
+  <a href="media/ADB-Center-Trailer-1.6.0.mp4"><img src="media/trailer-poster.jpg" alt="Трейлер ADB Center — 48 секунд, 1080p, со звуком" width="76%"/></a>
+</p>
+<p align="center"><sub><b>▶ Трейлер</b> — 48 секунд, 1080p, со звуком (MP4, ~15 МБ) · <a href="media/ADB-Center-Trailer-1.6.0.mp4">смотреть / скачать</a></sub></p>
+
 ## Зачем нужен ADB Center
 
 ADB даёт много возможностей, но существует только в виде командной строки и россыпи
