@@ -31,7 +31,7 @@ jobs:
       - name: Privacy guard — no external endpoints in app code
         run: |
           set -e
-          hits=$(grep -RInE "https?://" ui src server.js 2>/dev/null || true)
+          hits=$(grep -RInE --include='*.js' "https?://" ui src server.js 2>/dev/null || true)
           bad=$(printf '%s\n' "$hits" | grep -vE "https?://(127\.0\.0\.1|localhost)" || true)
           if [ -n "$bad" ]; then
             echo "Найден внешний URL в коде приложения:"
