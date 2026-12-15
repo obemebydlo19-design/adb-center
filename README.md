@@ -43,11 +43,18 @@ a dependency-free Node.js backend and a vanilla HTML/CSS/JS interface — no Ele
 ## Features
 
 ### Interface
-- **Aurora 3D design** (v1.5.0): a living background with drifting aurora lights, a perspective
-  grid floor and a floating 3D cube; 3D card tilt with a pointer spotlight; staggered list
-  entrances, 3D view and modal transitions, button shine, animated gradient headings and a
-  floating empty-state illustration. Pure CSS/JS — no external libraries or fonts — and it
-  respects `prefers-reduced-motion` and small screens.
+- **Neon Glass Ultra design** (v1.6.0): glass panels and neon gradient buttons, a starfield
+  canvas with shooting stars, a cursor spotlight, drifting aurora lights, a perspective grid
+  floor and a floating 3D cube; 3D card tilt with a pointer spotlight; an animated 3D
+  phone/TV scene on the empty screen; circular gauges in monitoring; 3D view and modal
+  transitions, staggered list entrances, button shine, animated gradient headings and a
+  subtle launch splash. Pure CSS/JS — no external libraries or fonts.
+- **Four accent themes** (Emerald, Electric, Neon, Sunset) — switch from the title bar button
+  or the command palette; the choice is remembered.
+- **Command palette** `Ctrl+K`: jump to any section or device tab and run quick actions
+  (refresh, QR pairing, theme, accent, effects, logs…) from the keyboard with live search.
+- **Effects switch**: turn decorative effects off for slow PCs or remote desktops; the app
+  also honors `prefers-reduced-motion` and hides heavy visuals on small screens.
 
 ### Devices and connection
 
@@ -74,10 +81,10 @@ a dependency-free Node.js backend and a vanilla HTML/CSS/JS interface — no Ele
 - Launch and force-stop, **disable and re-enable**, uninstall (including system apps for the
   current user), clear data and cache, **export APK**, app details (version, SDK, APK path,
   permissions, flags), batch operations via checkboxes.
-- **v1.5.0: human-readable app names and icons.** ADB Center reads them from the APK with
+- **v1.6.0: human-readable app names and icons.** ADB Center reads them from the APK with
   `aapt2`, caches them locally and shows a real icon and label instead of a bare package name.
   Search works by both name and package; the cache survives restarts and works offline.
-- **v1.5.0: debloat presets.** Curated package lists for common device families
+- **v1.6.0: debloat presets.** Curated package lists for common device families
   (Samsung, Xiaomi/Redmi/POCO, Google/Android, Android TV including SberBox, Huawei/Honor,
   media and social apps), split into **safe** and **risky** levels. Risky items are off by
   default, system apps can only be *disabled*, and everything can be re-enabled later.
@@ -121,6 +128,17 @@ a dependency-free Node.js backend and a vanilla HTML/CSS/JS interface — no Ele
 ## Screenshots
 
 <p align="center">
+  <img src="assets/screenshots/hero.png" width="88%" alt="ADB Center — Neon Glass Ultra 3D welcome scene with a phone and a TV box"/>
+</p>
+<p align="center"><sub><b>Neon Glass Ultra</b> — 3D welcome scene, glass panels, live stars and a floating cube</sub></p>
+
+<p align="center">
+  <img src="assets/screenshots/palette.png" width="49%" alt="Command palette (Ctrl+K)"/>
+  <img src="assets/screenshots/settings-blue.png" width="49%" alt="Electric accent theme in settings"/>
+</p>
+<p align="center"><sub><b>Command palette</b> — Ctrl+K for any action · <b>Accent themes</b> — Emerald, Electric, Neon, Sunset</sub></p>
+
+<p align="center">
   <img src="assets/screenshots/devices.png" width="49%" alt="Devices screen with a connected phone"/>
   <img src="assets/screenshots/qr.png" width="49%" alt="QR pairing window"/>
 </p>
@@ -157,12 +175,12 @@ a dependency-free Node.js backend and a vanilla HTML/CSS/JS interface — no Ele
 Two builds with the same features — pick one:
 
 **Portable ZIP — no administrator rights, no installation.**
-Download [`ADB-Center-portable-1.5.0.zip`](https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-portable-1.5.0.zip),
+Download [`ADB-Center-portable-1.6.0.zip`](https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-portable-1.6.0.zip),
 unpack it anywhere (for example `C:\Tools\ADB Center`) and run `ADB Center.exe`.
 To "uninstall", delete the folder.
 
 **Installer — shortcuts, app menu entry and a proper uninstaller.**
-Download [`ADB-Center-Setup-1.5.0.exe`](https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-Setup-1.5.0.exe)
+Download [`ADB-Center-Setup-1.6.0.exe`](https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-Setup-1.6.0.exe)
 and run it. The installer needs **administrator rights** because it writes to
 `C:\Program Files\ADB Center`. It creates Start menu and desktop shortcuts and registers
 itself in *Settings → Apps*.
@@ -186,12 +204,12 @@ The installer is about 35 MB and already contains adb, scrcpy and Node.js.
 
 ### Linux (x86_64)
 
-Download [`ADB-Center-linux-x64-1.5.0.tar.gz`](https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-linux-x64-1.5.0.tar.gz).
+Download [`ADB-Center-linux-x64-1.6.0.tar.gz`](https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-linux-x64-1.6.0.tar.gz).
 
 Run from the unpacked folder (no installation, no root):
 
 ```bash
-tar xzf ADB-Center-linux-x64-1.5.0.tar.gz
+tar xzf ADB-Center-linux-x64-1.6.0.tar.gz
 cd linux-app
 ./adb-center
 ```
@@ -319,7 +337,7 @@ QR pairing and XAPK/splits/OBB installer that the mirror-only tools do not have.
 
 ## Roadmap
 
-- **v1.5.0 (current)**: human-readable app names and icons, debloat presets, batch APK
+- **v1.6.0 (current)**: human-readable app names and icons, debloat presets, batch APK
   export, portable Windows build, SHA256 checksums, GitHub Pages site, EN/RU documentation.
 - **Next (1.5)**: app data backup, fastboot tools, multiple devices in parallel,
   English UI localization, macOS investigation.

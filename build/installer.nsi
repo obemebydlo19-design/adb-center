@@ -8,7 +8,7 @@ ManifestDPIAware true
 
 !define APP_NAME "ADB Center"
 !define APP_EXE "ADB Center.exe"
-!define APP_VERSION "1.5.0"
+!define APP_VERSION "1.6.0"
 !define APP_PUBLISHER "ADB Center"
 !define REG_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ADBCenter"
 !define STAGE_DIR "..\dist\win-app"
@@ -22,12 +22,12 @@ SetCompressor /SOLID lzma
 SetCompressorDictSize 64
 BrandingText "ADB Center · управление любым устройством"
 
-VIProductVersion "1.5.0.0"
+VIProductVersion "1.6.0.0"
 VIAddVersionKey "ProductName" "ADB Center"
 VIAddVersionKey "CompanyName" "ADB Center"
 VIAddVersionKey "FileDescription" "ADB Center Setup (Android device manager)"
-VIAddVersionKey "FileVersion" "1.5.0"
-VIAddVersionKey "ProductVersion" "1.5.0"
+VIAddVersionKey "FileVersion" "1.6.0"
+VIAddVersionKey "ProductVersion" "1.6.0"
 VIAddVersionKey "LegalCopyright" "MIT License, 2026"
 
 !include "MUI2.nsh"

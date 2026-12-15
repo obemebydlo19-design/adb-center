@@ -1,4 +1,4 @@
-# Пресс-кит ADB Center 1.5.0
+# Пресс-кит ADB Center 1.6.0
 
 Короткие описания проекта для прессы, каналов и каталогов. Все факты сверены с
 `README.md`, `README.ru.md`, `CHANGELOG.md`, `PRIVACY.md`, `SECURITY.md` и
@@ -122,7 +122,7 @@ project is young. The Windows installer is about 35 MB, the Linux tarball about 
 | Параметр | Значение |
 |---|---|
 | Название | ADB Center |
-| Версия | 1.5.0 |
+| Версия | 1.6.0 |
 | Лицензия | MIT |
 | Платформы | Windows 10/11 x64; Linux x86_64 |
 | Язык интерфейса | русский (английская локализация запланирована) |
@@ -216,9 +216,9 @@ project is young. The Windows installer is about 35 MB, the Linux tarball about 
 | Репозиторий | https://github.com/obemebydlo19-design/adb-center |
 | Все релизы | https://github.com/obemebydlo19-design/adb-center/releases |
 | Последний релиз | https://github.com/obemebydlo19-design/adb-center/releases/latest |
-| Установщик Windows | https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-Setup-1.5.0.exe |
-| Портативная Windows ZIP | https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-portable-1.5.0.zip |
-| Linux tar.gz | https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-linux-x64-1.5.0.tar.gz |
+| Установщик Windows | https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-Setup-1.6.0.exe |
+| Портативная Windows ZIP | https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-portable-1.6.0.zip |
+| Linux tar.gz | https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-linux-x64-1.6.0.tar.gz |
 | Сайт | https://obemebydlo19-design.github.io/adb-center/ |
 | README (EN) | https://github.com/obemebydlo19-design/adb-center/blob/main/README.md |
 | README (RU) | https://github.com/obemebydlo19-design/adb-center/blob/main/README.ru.md |
@@ -231,15 +231,15 @@ project is young. The Windows installer is about 35 MB, the Linux tarball about 
 
 ### RU
 
-1. ADB Center 1.5.0: менеджер Android-устройств по ADB — теперь с иконками приложений и debloat-пресетами
+1. ADB Center 1.6.0: менеджер Android-устройств по ADB — теперь с иконками приложений и debloat-пресетами
 2. ADB Center: одно окно вместо командной строки для Android по ADB
 3. Открытый менеджер Android для Windows и Linux: знакомимся с ADB Center
 4. SberBox, YouTube и ADB: как появился ADB Center
-5. ADB Center 1.5.0 — портативная версия, debloat-пресеты и человеческие имена приложений
+5. ADB Center 1.6.0 — портативная версия, debloat-пресеты и человеческие имена приложений
 
 ### EN
 
-1. ADB Center 1.5.0: an open-source Android device manager for Windows and Linux
+1. ADB Center 1.6.0: an open-source Android device manager for Windows and Linux
 2. One window for ADB: ADB Center adds app icons, debloat presets and a portable build
 3. ADB Center is a local-only, MIT-licensed Android manager for Windows and Linux
 4. From an Android TV box to a desktop app: the story behind ADB Center

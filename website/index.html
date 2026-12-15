@@ -42,7 +42,7 @@
   "name": "ADB Center",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Windows 10, Windows 11, Linux",
-  "softwareVersion": "1.5.0",
+  "softwareVersion": "1.6.0",
   "license": "https://opensource.org/licenses/MIT",
   "url": "https://obemebydlo19-design.github.io/adb-center/",
   "downloadUrl": "https://github.com/obemebydlo19-design/adb-center/releases/latest",
@@ -56,7 +56,7 @@
 /* Демо-GIF может ещё не быть в assets: мягкий откат на скриншот (работает без app.js). */
 window.__demoFallback = function (img) {
   img.onerror = null;
-  img.src = 'assets/screenshots/devices.png';
+  img.src = 'assets/screenshots/hero.png';
   img.classList.add('is-fallback');
   img.setAttribute('data-fallback', '1');
   var frame = img.closest('.demo-frame');
@@ -79,7 +79,7 @@ try {
     <a class="brand" href="#top" aria-label="ADB Center — в начало страницы">
       <img class="brand-logo" src="assets/icon-256.png" width="34" height="34" alt="">
       <span class="brand-name">ADB Center</span>
-      <span class="brand-version">v1.5.0</span>
+      <span class="brand-version">v1.6.0</span>
     </a>
 
     <nav class="nav" id="siteNav" aria-label="Основная навигация" data-i18n-aria="nav.aria">
@@ -120,7 +120,7 @@ try {
         <p class="badge reveal" data-reveal>
           <span class="badge-dot" aria-hidden="true"></span>
           <span data-i18n="hero.badge">Открытый исходный код · MIT · Windows и Linux</span>
-          <a class="badge-link" href="https://github.com/obemebydlo19-design/adb-center/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="hero.whatsnew">Что нового в 1.5.0</a>
+          <a class="badge-link" href="https://github.com/obemebydlo19-design/adb-center/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="hero.whatsnew">Что нового в 1.6.0</a>
         </p>
 
         <h1 class="hero-title" id="hero-title">
@@ -131,15 +131,15 @@ try {
         <p class="hero-lead" data-i18n="hero.lead">USB, Wi-Fi и QR-сопряжение, зеркало экрана scrcpy, менеджер приложений, установка XAPK с OBB, файлы, галерея, мониторинг, твики и терминал — в одном приложении. Без облака, аккаунтов и телеметрии.</p>
 
         <div class="hero-actions">
-          <a class="btn btn-primary btn-dl" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-Setup-1.5.0.exe" rel="noopener noreferrer">
+          <a class="btn btn-primary btn-dl" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-Setup-1.6.0.exe" rel="noopener noreferrer">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.6 10.4 4.5v7.1H3zm8.4-1.2L21 3v8.6h-9.6zM3 12.8h7.4v7L3 18.6zm8.4 0H21V21l-9.6-1.4z"/></svg>
             <span data-i18n="btn.win">Скачать для Windows</span>
           </a>
-          <a class="btn btn-secondary btn-dl btn-portable" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-portable-1.5.0.zip" rel="noopener noreferrer">
+          <a class="btn btn-secondary btn-dl btn-portable" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-portable-1.6.0.zip" rel="noopener noreferrer">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>
             <span data-i18n="btn.portable">Портативная ZIP</span>
           </a>
-          <a class="btn btn-secondary btn-dl" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-linux-x64-1.5.0.tar.gz" rel="noopener noreferrer">
+          <a class="btn btn-secondary btn-dl" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-linux-x64-1.6.0.tar.gz" rel="noopener noreferrer">
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m6.5 10 3 2.5-3 2.5M12.5 15h5"/></svg>
             <span data-i18n="btn.linux">Скачать для Linux</span>
           </a>
@@ -184,7 +184,7 @@ try {
       <div class="hero-visual">
         <div class="hero-glow" aria-hidden="true"></div>
         <figure class="app-frame hero-frame">
-          <img src="assets/screenshots/devices.png" width="1180" height="700" alt="Главный экран ADB Center: список устройств и карточка SberBox, подключённого по Wi-Fi" data-i18n-alt="hero.shotAlt" fetchpriority="high" decoding="async">
+          <img src="assets/screenshots/hero.png" width="1180" height="700" alt="ADB Center — приветственная 3D-сцена с телефоном и ТВ-приставкой" data-i18n-alt="hero.shotAlt" fetchpriority="high" decoding="async">
         </figure>
         <span class="float-chip chip-1" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.8 5.5h2.4"/><circle cx="12" cy="18.4" r=".7" fill="currentColor"/></svg>USB / Wi-Fi</span>
         <span class="float-chip chip-2" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6.2" height="6.2" rx="1.2"/><rect x="14.3" y="3.5" width="6.2" height="6.2" rx="1.2"/><rect x="3.5" y="14.3" width="6.2" height="6.2" rx="1.2"/><path d="M14.5 14.5h2.4v2.4h-2.4zM18.2 18.2h2.3v2.3h-2.3zM14.5 18.2h2.4v2.3h-2.4z" fill="currentColor" stroke="none"/></svg>QR-сопряжение</span>
@@ -205,10 +205,10 @@ try {
       <div class="new-band" data-reveal>
         <p class="new-band-head">
           <span class="new-pill">NEW</span>
-          <span class="new-band-title" data-i18n="new.title">Новое в 1.5.0</span>
+          <span class="new-band-title" data-i18n="new.title">Новое в 1.6.0</span>
         </p>
         <ul class="new-band-list">
-          <li><span class="new-dot" aria-hidden="true"></span><span data-i18n="new.0">Новый дизайн Aurora 3D: живые анимации, объёмные карточки и 3D-переходы</span></li>
+          <li><span class="new-dot" aria-hidden="true"></span><span data-i18n="new.0">Neon Glass Ultra: стеклянные панели, 4 акцента, палитра команд Ctrl+K, звёздное небо и 3D-сцена</span></li>
         <li><span class="new-dot" aria-hidden="true"></span><span data-i18n="new.1">Названия и иконки приложений вместо голых имён пакетов</span></li>
           <li><span class="new-dot" aria-hidden="true"></span><span data-i18n="new.2">Debloat-пресеты safe/risky для популярных прошивок</span></li>
           <li><span class="new-dot" aria-hidden="true"></span><span data-i18n="new.3">Пакетный экспорт APK по галочкам</span></li>
@@ -230,14 +230,14 @@ try {
         </article>
 
         <article class="card feature has-new" data-reveal>
-          <span class="card-new" aria-hidden="true">1.5.0</span>
+          <span class="card-new" aria-hidden="true">1.6.0</span>
           <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></div>
           <h3 data-i18n="feat.apps.title">Менеджер приложений</h3>
           <p data-i18n="feat.apps.desc">Иконки и человеческие названия пакетов, поиск и фильтры, запуск и остановка, отключение и включение, очистка данных и пакетный экспорт APK по галочкам.</p>
         </article>
 
         <article class="card feature has-new" data-reveal>
-          <span class="card-new" aria-hidden="true">1.5.0</span>
+          <span class="card-new" aria-hidden="true">1.6.0</span>
           <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5.5 13H11l-1 8 8.5-10H13z"/></svg></div>
           <h3 data-i18n="feat.debloat.title">Debloat-пресеты</h3>
           <p data-i18n="feat.debloat.desc">Готовые наборы безопасного отключения системных приложений — реклама, аналитика, лишние сервисы. Уровни safe и risky, предпросмотр списка и откат.</p>
@@ -280,7 +280,7 @@ try {
         </article>
 
         <article class="card feature has-new" data-reveal>
-          <span class="card-new" aria-hidden="true">1.5.0</span>
+          <span class="card-new" aria-hidden="true">1.6.0</span>
           <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg></div>
           <h3 data-i18n="feat.portable.title">Портативная версия</h3>
           <p data-i18n="feat.portable.desc">Windows-сборка в ZIP: распакуйте в любую папку и запускайте — без прав администратора, установки и записей в реестре. Удаление — просто удалить папку.</p>
@@ -650,7 +650,7 @@ try {
             <ol class="install-steps">
               <li>
                 <h3 data-i18n="install.win.s1.title">Скачайте установщик</h3>
-                <p data-i18n="install.win.s1.desc">Файл <code>ADB-Center-Setup-1.5.0.exe</code> (≈35 МБ) — со страницы последнего релиза.</p>
+                <p data-i18n="install.win.s1.desc">Файл <code>ADB-Center-Setup-1.6.0.exe</code> (≈35 МБ) — со страницы последнего релиза.</p>
               </li>
               <li>
                 <h3 data-i18n="install.win.s2.title">Запустите и установите</h3>
@@ -662,9 +662,9 @@ try {
               </li>
             </ol>
             <aside class="download-card">
-              <p class="download-file">ADB-Center-Setup-1.5.0.exe</p>
+              <p class="download-file">ADB-Center-Setup-1.6.0.exe</p>
               <p class="download-meta" data-i18n="install.win.meta">Windows 10/11 x64 · ≈35 МБ</p>
-              <a class="btn btn-primary btn-block" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-Setup-1.5.0.exe" rel="noopener noreferrer">
+              <a class="btn btn-primary btn-block" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-Setup-1.6.0.exe" rel="noopener noreferrer">
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11.5 5 4.5 5-4.5"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></svg>
                 <span data-i18n="install.win.download">Скачать для Windows</span>
               </a>
@@ -679,11 +679,11 @@ try {
 
           <div class="portable-row" data-reveal>
             <aside class="download-card portable-card">
-              <p class="download-file">ADB-Center-portable-1.5.0.zip</p>
+              <p class="download-file">ADB-Center-portable-1.6.0.zip</p>
               <p class="download-meta" data-i18n="install.portable.meta">Windows 10/11 x64 · без установки</p>
               <h3 data-i18n="install.portable.title">Портативная ZIP-версия</h3>
               <p data-i18n="install.portable.desc">Распакуйте архив в любую папку (например, <code>C:\Tools\ADB Center</code>) и запустите <code>ADB Center.exe</code>. Права администратора и установка не нужны, возможностей столько же, сколько у установщика.</p>
-              <a class="btn btn-secondary btn-block" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-portable-1.5.0.zip" rel="noopener noreferrer">
+              <a class="btn btn-secondary btn-block" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-portable-1.6.0.zip" rel="noopener noreferrer">
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11.5 5 4.5 5-4.5"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></svg>
                 <span data-i18n="install.portable.download">Скачать portable ZIP</span>
               </a>
@@ -724,11 +724,11 @@ try {
             <ol class="install-steps">
               <li>
                 <h3 data-i18n="install.linux.s1.title">Скачайте архив</h3>
-                <p data-i18n="install.linux.s1.desc">Файл <code>ADB-Center-linux-x64-1.5.0.tar.gz</code> (≈47 МБ) со страницы последнего релиза.</p>
+                <p data-i18n="install.linux.s1.desc">Файл <code>ADB-Center-linux-x64-1.6.0.tar.gz</code> (≈47 МБ) со страницы последнего релиза.</p>
               </li>
               <li>
                 <h3 data-i18n="install.linux.s2.title">Распакуйте и установите</h3>
-                <pre class="code" tabindex="0"><code>tar xzf ADB-Center-linux-x64-1.5.0.tar.gz
+                <pre class="code" tabindex="0"><code>tar xzf ADB-Center-linux-x64-1.6.0.tar.gz
 cd linux-app
 sudo bash install.sh</code></pre>
                 <p class="step-note" data-i18n="install.linux.s2.note">Для установки в /opt/adb-center нужен sudo. Без root можно запускать <code>./adb-center</code> прямо из распакованной папки.</p>
@@ -742,9 +742,9 @@ sudo pacman -S scrcpy        # Arch</code></pre>
               </li>
             </ol>
             <aside class="download-card">
-              <p class="download-file">ADB-Center-linux-x64-1.5.0.tar.gz</p>
+              <p class="download-file">ADB-Center-linux-x64-1.6.0.tar.gz</p>
               <p class="download-meta" data-i18n="install.linux.meta">Linux x64 · ≈47 МБ</p>
-              <a class="btn btn-primary btn-block" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-linux-x64-1.5.0.tar.gz" rel="noopener noreferrer">
+              <a class="btn btn-primary btn-block" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-linux-x64-1.6.0.tar.gz" rel="noopener noreferrer">
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11.5 5 4.5 5-4.5"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></svg>
                 <span data-i18n="install.linux.download">Скачать для Linux</span>
               </a>
@@ -827,15 +827,15 @@ sudo pacman -S scrcpy        # Arch</code></pre>
         <p data-i18n="cta.lead">Скачайте, подключите устройство и убедитесь, что управлять Android с ПК можно без облака и подписок.</p>
       </div>
       <div class="cta-actions">
-        <a class="btn btn-primary" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-Setup-1.5.0.exe" rel="noopener noreferrer">
+        <a class="btn btn-primary" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-Setup-1.6.0.exe" rel="noopener noreferrer">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11.5 5 4.5 5-4.5"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></svg>
           <span data-i18n="cta.win">Windows</span>
         </a>
-        <a class="btn btn-secondary" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-portable-1.5.0.zip" rel="noopener noreferrer">
+        <a class="btn btn-secondary" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-portable-1.6.0.zip" rel="noopener noreferrer">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>
           <span data-i18n="cta.portable">Portable ZIP</span>
         </a>
-        <a class="btn btn-secondary" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-linux-x64-1.5.0.tar.gz" rel="noopener noreferrer">
+        <a class="btn btn-secondary" href="https://github.com/obemebydlo19-design/adb-center/releases/latest/download/ADB-Center-linux-x64-1.6.0.tar.gz" rel="noopener noreferrer">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11.5 5 4.5 5-4.5"/><path d="M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></svg>
           <span data-i18n="cta.linux">Linux</span>
         </a>

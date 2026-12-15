@@ -2486,6 +2486,7 @@ init().catch((e) => {
     el.style.removeProperty('--my');
   };
   document.addEventListener('pointermove', (e) => {
+    if (document.documentElement.dataset.fx === 'off') { if (current) { resetTilt(current); current = null; } return; }
     const el = e.target && e.target.closest ? e.target.closest(SELECTOR) : null;
     if (current && current !== el) resetTilt(current);
     current = el;
@@ -2535,4 +2536,351 @@ init().catch((e) => {
 
   // 4) Лёгкий «разлёт» при появлении новых элементов списка (каскад задаётся в CSS).
   //    Ничего не делаем — CSS nth-child достаточно.
+})();
+
+/* ═══ v1.6 «Neon Glass Ultra»: палитра команд, акценты, эффекты, звёзды, 3D-герой ═══ */
+(() => {
+  const doc = document;
+  const root = doc.documentElement;
+  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (_) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
+  };
+  const $ = (s, r) => (r || doc).querySelector(s);
+  const clickSel = (s) => { const el = $(s); if (!el) return false; try { el.click(); return true; } catch (_) { return false; } };
+  const notify = (text) => { try { if (typeof toast === 'function') toast({ kind: 'ok', text, timeout: 1500 }); } catch (_) {} };
+
+  // ── Акценты ──
+  const ACCENTS = [
+    { id: 'emerald', title: 'Изумруд' },
+    { id: 'blue', title: 'Электрик' },
+    { id: 'violet', title: 'Неон' },
+    { id: 'amber', title: 'Закат' },
+  ];
+  let accent = store.get('adbcenter.accent', 'emerald');
+  if (!ACCENTS.some((a) => a.id === accent)) accent = 'emerald';
+  function applyAccent(id, silent) {
+    accent = ACCENTS.some((a) => a.id === id) ? id : 'emerald';
+    if (accent === 'emerald') delete root.dataset.accent; else root.dataset.accent = accent;
+    store.set('adbcenter.accent', accent);
+    const title = (ACCENTS.find((a) => a.id === accent) || ACCENTS[0]).title;
+    const b = $('#btnAccent'); if (b) b.title = 'Акцент: ' + title + ' (клик — сменить)';
+    if (!silent) notify('Акцент: ' + title);
+  }
+  function cycleAccent() {
+    const i = ACCENTS.findIndex((a) => a.id === accent);
+    applyAccent(ACCENTS[(i + 1) % ACCENTS.length].id);
+  }
+
+  // ── Режим эффектов ──
+  let fx = store.get('adbcenter.fx', reduceMotion ? 'off' : 'on');
+  if (fx !== 'off') fx = 'on';
+  function applyFx() {
+    root.dataset.fx = fx === 'off' ? 'off' : 'on';
+    if (fx === 'on' && !reduceMotion) startStars(); else stopStars();
+    const b = $('#btnFx'); if (b) b.title = fx === 'on' ? 'Эффекты включены (клик — выключить)' : 'Эффекты выключены (клик — включить)';
+  }
+  function toggleFx() {
+    fx = fx === 'on' ? 'off' : 'on';
+    store.set('adbcenter.fx', fx);
+    applyFx();
+    notify(fx === 'on' ? 'Эффекты включены' : 'Эффекты выключены (режим экономии)');
+  }
+
+  // ── Кнопки в шапке ──
+  try {
+    const tbRight = $('.tb-right');
+    if (tbRight && !$('#btnPalette')) {
+      const clock = doc.createElement('span');
+      clock.className = 'tb-clock'; clock.id = 'tbClock'; clock.title = 'Время';
+      const mkBtn = (id, title, icon) => {
+        const b = doc.createElement('button');
+        b.className = 'tb-btn ultra'; b.id = id; b.title = title;
+        b.innerHTML = '<svg class="icon"><use href="#i-' + icon + '"/></svg>';
+        return b;
+      };
+      const themeBtn = $('#btnTheme');
+      const nodes = [clock, mkBtn('btnPalette', 'Команды и поиск (Ctrl+K)', 'search'), mkBtn('btnAccent', 'Сменить акцент', 'zap'), mkBtn('btnFx', 'Эффекты', 'layers')];
+      for (const n of nodes) tbRight.insertBefore(n, themeBtn || tbRight.firstChild);
+      const bPal = $('#btnPalette'); if (bPal) bPal.addEventListener('click', () => togglePalette());
+      const bAcc = $('#btnAccent'); if (bAcc) bAcc.addEventListener('click', cycleAccent);
+      const bFx = $('#btnFx'); if (bFx) bFx.addEventListener('click', toggleFx);
+    }
+  } catch (_) {}
+
+  // Часы
+  function tickClock() {
+    const el = $('#tbClock'); if (!el) return;
+    const d = new Date();
+    el.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  tickClock(); setInterval(tickClock, 15000);
+
+  // Кнопка палитры в сайдбаре
+  try {
+    const side = $('.sidebar');
+    if (side && !$('#sideCmd')) {
+      const btn = doc.createElement('button');
+      btn.id = 'sideCmd'; btn.className = 'side-cmd'; btn.type = 'button';
+      btn.title = 'Команды и поиск (Ctrl+K)'; btn.innerHTML = '<svg class="icon"><use href="#i-search"/></svg><span>Команды</span><kbd>Ctrl K</kbd>';
+      const nav = side.querySelector('.nav');
+      if (nav) nav.insertBefore(btn, nav.firstChild); else side.insertBefore(btn, side.firstChild);
+      btn.addEventListener('click', () => openPalette());
+    }
+  } catch (_) {}
+
+  // ── Звёздное поле (canvas) ──
+  let starsCanvas = null, starCtx = null, starRaf = 0, starRunning = false, stars = [], shooting = null;
+  function resizeStars() {
+    if (!starsCanvas) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    starsCanvas.width = Math.max(1, Math.floor(innerWidth * dpr));
+    starsCanvas.height = Math.max(1, Math.floor(innerHeight * dpr));
+    starsCanvas.style.width = innerWidth + 'px';
+    starsCanvas.style.height = innerHeight + 'px';
+    const n = Math.max(45, Math.min(150, Math.round(innerWidth * innerHeight / 21000)));
+    stars = Array.from({ length: n }, () => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      r: Math.random() * 1.3 + 0.3, a: Math.random() * 0.55 + 0.15,
+      s: Math.random() * 0.10 + 0.015, tw: Math.random() * Math.PI * 2, tws: Math.random() * 0.022 + 0.006,
+    }));
+  }
+  function drawStars() {
+    if (!starCtx || !starsCanvas) return;
+    const w = innerWidth, h = innerHeight;
+    const dpr = starsCanvas.width / Math.max(1, w);
+    starCtx.setTransform(1, 0, 0, 1, 0, 0);
+    starCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+    starCtx.scale(dpr, dpr);
+    const light = root.dataset.theme === 'light';
+    for (const s of stars) {
+      s.y += s.s; if (s.y > h + 2) { s.y = -2; s.x = Math.random() * w; }
+      s.tw += s.tws;
+      const alpha = s.a * (0.55 + 0.45 * Math.sin(s.tw));
+      starCtx.beginPath();
+      starCtx.fillStyle = light ? 'rgba(30, 80, 140, ' + Math.max(0, alpha).toFixed(3) + ')' : 'rgba(170, 225, 255, ' + Math.max(0, alpha).toFixed(3) + ')';
+      starCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      starCtx.fill();
+    }
+    if (!shooting && Math.random() < 0.0045) {
+      shooting = { x: Math.random() * w * 0.7, y: Math.random() * h * 0.4, vx: 7 + Math.random() * 4, vy: 2.5 + Math.random() * 1.6, life: 1 };
+    }
+    if (shooting) {
+      shooting.x += shooting.vx; shooting.y += shooting.vy; shooting.life -= 0.018;
+      const g = starCtx.createLinearGradient(shooting.x, shooting.y, shooting.x - shooting.vx * 5, shooting.y - shooting.vy * 5);
+      g.addColorStop(0, light ? 'rgba(37, 99, 235, .85)' : 'rgba(205, 255, 242, .95)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      starCtx.strokeStyle = g; starCtx.lineWidth = 1.6;
+      starCtx.beginPath(); starCtx.moveTo(shooting.x, shooting.y); starCtx.lineTo(shooting.x - shooting.vx * 5, shooting.y - shooting.vy * 5); starCtx.stroke();
+      if (shooting.life <= 0) shooting = null;
+    }
+  }
+  function starLoop() {
+    if (!starRunning) return;
+    drawStars();
+    starRaf = requestAnimationFrame(starLoop);
+  }
+  function startStars() {
+    if (!starsCanvas) initStars();
+    if (!starsCanvas || starRunning || reduceMotion) return;
+    starRunning = true;
+    starRaf = requestAnimationFrame(starLoop);
+  }
+  function stopStars() {
+    starRunning = false;
+    if (starRaf) cancelAnimationFrame(starRaf);
+    starRaf = 0;
+    if (starCtx && starsCanvas) starCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+  }
+  function initStars() {
+    if (starsCanvas) return;
+    try {
+      const c = doc.createElement('canvas');
+      c.id = 'fx-stars'; c.setAttribute('aria-hidden', 'true');
+      const app = $('.app');
+      doc.body.insertBefore(c, app || doc.body.firstChild);
+      starsCanvas = c; starCtx = c.getContext('2d');
+      resizeStars();
+      window.addEventListener('resize', () => { resizeStars(); }, { passive: true });
+    } catch (_) { starsCanvas = null; starCtx = null; }
+  }
+  doc.addEventListener('visibilitychange', () => { if (doc.hidden) stopStars(); else if (fx === 'on') startStars(); });
+
+  // ── Прожектор за курсором ──
+  try {
+    if (!doc.querySelector('.fx-spot')) {
+      const spot = doc.createElement('div');
+      spot.className = 'fx-spot'; spot.setAttribute('aria-hidden', 'true');
+      doc.body.insertBefore(spot, $('.app') || doc.body.firstChild);
+      window.addEventListener('pointermove', (e) => {
+        spot.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
+        if (!doc.body.classList.contains('fx-moved')) doc.body.classList.add('fx-moved');
+      }, { passive: true });
+    }
+  } catch (_) {}
+
+  // ── 3D-герой в пустом состоянии ──
+  try {
+    const art = $('.empty-art');
+    if (art && !art.classList.contains('has-3d')) {
+      art.classList.add('has-3d');
+      art.innerHTML =
+        '<div class="h3d" aria-hidden="true">' +
+          '<div class="h3d-aura"></div>' +
+          '<div class="h3d-ring r1"></div><div class="h3d-ring r2"></div><div class="h3d-ring r3"></div>' +
+          '<div class="h3d-phone"><div class="h3d-screen">' +
+            '<span class="hb w80"></span><span class="hb w55"></span>' +
+            '<div class="h3d-tiles"><i></i><i></i><i></i><i></i></div>' +
+            '<span class="hb w65"></span><span class="hb w40"></span>' +
+          '</div><div class="h3d-notch"></div></div>' +
+          '<div class="h3d-tv"><div class="h3d-tv-screen"><span class="h3d-play"></span><span class="hb w60 tv"></span></div><div class="h3d-tv-base"></div></div>' +
+          '<span class="h3d-spark s1"></span><span class="h3d-spark s2"></span><span class="h3d-spark s3"></span><span class="h3d-spark s4"></span>' +
+        '</div>';
+    }
+  } catch (_) {}
+
+  // ── Круговые шкалы в мониторинге ──
+  let ringRaf = 0;
+  function decorateMonitor() {
+    doc.querySelectorAll('#monitorGrid .monitor-card').forEach((card) => {
+      const bar = card.querySelector('.bar i');
+      if (!bar) return;
+      const w = (bar.style.width || '0%').trim() || '0%';
+      card.style.setProperty('--p', w);
+      card.classList.add('has-ring');
+    });
+  }
+  try {
+    const mg = $('#monitorGrid');
+    if (mg) {
+      new MutationObserver(() => {
+        if (ringRaf) cancelAnimationFrame(ringRaf);
+        ringRaf = requestAnimationFrame(decorateMonitor);
+      }).observe(mg, { childList: true, subtree: true });
+      decorateMonitor();
+    }
+  } catch (_) {}
+
+  // ── Командная палитра ──
+  let cmdk = null, cmdkInput = null, cmdkList = null, cmdkIdx = 0, cmdkItems = [];
+  function drawerOpen() { const d = $('#drawer'); return !!(d && d.classList.contains('open')); }
+  function paletteActions() {
+    const acts = [];
+    const add = (id, label, icon, run, keys) => acts.push({ id, label, icon, run, keys: ((keys || '') + ' ' + label).toLowerCase() });
+    add('nav-devices', 'Устройства', 'phone', () => clickSel('.nav-item[data-view="devices"]'), 'devices home main');
+    add('nav-settings', 'Настройки', 'settings', () => clickSel('.nav-item[data-view="settings"]'), 'settings preferences');
+    if (drawerOpen()) {
+      const tabs = [
+        ['overview', 'Обзор', 'info'], ['apps', 'Приложения', 'apps'], ['gallery', 'Галерея', 'camera'],
+        ['actions', 'Действия', 'zap'], ['terminal', 'Терминал', 'terminal'], ['files', 'Файлы', 'folder'],
+        ['tweaks', 'Твики', 'sliders'], ['monitor', 'Мониторинг', 'monitor'],
+      ];
+      for (const [tab, label, icon] of tabs) {
+        add('tab-' + tab, 'Вкладка: ' + label, icon === 'sliders' ? 'settings' : icon, () => clickSel('#drawerTabs button[data-tab="' + tab + '"]'), 'tab ' + tab);
+      }
+    }
+    add('refresh', 'Обновить список устройств', 'refresh', () => clickSel('#btnRefresh'), 'refresh reload devices f5');
+    add('mdns', 'Найти устройства по Wi-Fi', 'wifi', () => clickSel('#btnMdns'), 'mdns wifi discover network');
+    add('qr', 'QR-сопряжение', 'qr', () => clickSel('#btnQr'), 'qr pairing code pair');
+    add('pair', 'Сопряжение по коду', 'link', () => clickSel('#btnPair'), 'pair code connect');
+    add('connect', 'Подключить по IP', 'plus', () => clickSel('#btnConnect'), 'connect ip address');
+    add('logs', 'Журнал команд', 'terminal', () => clickSel('#btnLogs'), 'logs journal console');
+    add('theme', 'Сменить тему', 'moon', () => clickSel('#btnTheme'), 'theme dark light');
+    add('accent', 'Сменить акцент', 'zap', cycleAccent, 'accent color theme');
+    add('fx', fx === 'on' ? 'Выключить эффекты' : 'Включить эффекты', 'layers', toggleFx, 'effects animation 3d performance');
+    add('tools', 'Проверить инструменты', 'settings', () => clickSel('#btnCheckTools'), 'tools adb scrcpy check');
+    return acts;
+  }
+  function updateCmdkSel() {
+    if (!cmdkList) return;
+    cmdkList.querySelectorAll('.cmdk-item').forEach((el, i) => {
+      el.classList.toggle('sel', i === cmdkIdx);
+      if (i === cmdkIdx && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+    });
+  }
+  function renderCmdk(q) {
+    if (!cmdkList) return;
+    const ql = String(q || '').trim().toLowerCase();
+    cmdkItems = paletteActions().filter((a) => !ql || a.keys.includes(ql));
+    if (cmdkIdx >= cmdkItems.length) cmdkIdx = Math.max(0, cmdkItems.length - 1);
+    if (!cmdkItems.length) {
+      cmdkList.innerHTML = '<div class="cmdk-empty">Ничего не найдено. Попробуйте «QR», «тема», «приложения»…</div>';
+      return;
+    }
+    cmdkList.innerHTML = cmdkItems.map((a, i) =>
+      '<div class="cmdk-item' + (i === cmdkIdx ? ' sel' : '') + '" data-cmdk-i="' + i + '">' +
+      '<svg class="icon"><use href="#i-' + a.icon + '"/></svg><span>' + a.label + '</span></div>'
+    ).join('');
+  }
+  function runCmdk(i) {
+    const a = cmdkItems[i];
+    if (!a) return;
+    closePalette();
+    setTimeout(() => { try { a.run(); } catch (_) {} }, 40);
+  }
+  function buildCmdk() {
+    cmdk = doc.createElement('div');
+    cmdk.className = 'cmdk-layer'; cmdk.id = 'cmdk';
+    cmdk.innerHTML =
+      '<div class="cmdk" role="dialog" aria-modal="true" aria-label="Команды">' +
+        '<div class="cmdk-input-row"><svg class="icon"><use href="#i-search"/></svg>' +
+          '<input id="cmdkInput" type="text" placeholder="Команда, раздел или действие…" autocomplete="off" spellcheck="false"/>' +
+          '<kbd>Esc</kbd></div>' +
+        '<div class="cmdk-list" id="cmdkList"></div>' +
+        '<div class="cmdk-hint"><span><kbd>↑</kbd><kbd>↓</kbd> выбор</span><span><kbd>Enter</kbd> выполнить</span><span><kbd>Ctrl</kbd>+<kbd>K</kbd> палитра</span></div>' +
+      '</div>';
+    doc.body.appendChild(cmdk);
+    cmdkInput = $('#cmdkInput', cmdk); cmdkList = $('#cmdkList', cmdk);
+    cmdkInput.addEventListener('input', () => { cmdkIdx = 0; renderCmdk(cmdkInput.value); });
+    cmdk.addEventListener('click', (e) => {
+      if (e.target === cmdk) { closePalette(); return; }
+      const item = e.target.closest && e.target.closest('.cmdk-item');
+      if (item) runCmdk(parseInt(item.dataset.cmdkI, 10));
+    });
+    cmdk.addEventListener('mousemove', (e) => {
+      const item = e.target.closest && e.target.closest('.cmdk-item');
+      if (!item) return;
+      const i = parseInt(item.dataset.cmdkI, 10);
+      if (i !== cmdkIdx) { cmdkIdx = i; updateCmdkSel(); }
+    });
+  }
+  function openPalette() {
+    if (!cmdk) buildCmdk();
+    cmdk.classList.add('open');
+    cmdkInput.value = ''; cmdkIdx = 0;
+    renderCmdk('');
+    setTimeout(() => { try { cmdkInput.focus(); } catch (_) {} }, 40);
+  }
+  function closePalette() { if (cmdk) cmdk.classList.remove('open'); }
+  function togglePalette() { if (cmdk && cmdk.classList.contains('open')) closePalette(); else openPalette(); }
+
+  doc.addEventListener('keydown', (e) => {
+    const k = e.key;
+    const isPal = (e.ctrlKey || e.metaKey) && (k === 'k' || k === 'K' || e.code === 'KeyK');
+    if (isPal) { e.preventDefault(); e.stopPropagation(); togglePalette(); return; }
+    if (!cmdk || !cmdk.classList.contains('open')) return;
+    if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); closePalette(); }
+    else if (k === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); cmdkIdx = Math.min(cmdkItems.length - 1, cmdkIdx + 1); updateCmdkSel(); }
+    else if (k === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); cmdkIdx = Math.max(0, cmdkIdx - 1); updateCmdkSel(); }
+    else if (k === 'Enter') { e.preventDefault(); e.stopPropagation(); runCmdk(cmdkIdx); }
+  }, true);
+
+  // ── Заставка ──
+  try {
+    if (fx === 'on' && !reduceMotion) {
+      const s = doc.createElement('div');
+      s.className = 'fx-splash'; s.setAttribute('aria-hidden', 'true');
+      s.innerHTML = '<div class="fx-splash-in"><div class="fx-splash-orb">A</div><div class="fx-splash-name">ADB Center</div><div class="fx-splash-sub">Aurora 3D Ultra</div><div class="fx-splash-bar"><i></i></div></div>';
+      doc.body.appendChild(s);
+      setTimeout(() => s.classList.add('out'), 700);
+      setTimeout(() => { try { s.remove(); } catch (_) {} }, 1500);
+    }
+  } catch (_) {}
+
+  // ── Запуск ──
+  applyAccent(accent, true);
+  applyFx();
+  initStars();
+  if (fx === 'on') startStars();
 })();

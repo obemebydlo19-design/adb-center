@@ -4,7 +4,7 @@
 # ManifestType, ManifestVersion. Остальное — переводы полей из en-US.
 
 PackageIdentifier: obemebydlo19-design.ADBCenter
-PackageVersion: 1.5.0
+PackageVersion: 1.6.0
 PackageLocale: ru-RU
 Publisher: ADB Center
 PublisherUrl: https://github.com/obemebydlo19-design/adb-center
@@ -34,6 +34,6 @@ Description: |-
 
   Требуется Microsoft Edge WebView2 Runtime (в Windows 11 он есть изначально, winget
   установит его автоматически при необходимости). Для Linux — tar.gz, AUR или AppImage.
-ReleaseNotesUrl: https://github.com/obemebydlo19-design/adb-center/releases/tag/v1.5.0
+ReleaseNotesUrl: https://github.com/obemebydlo19-design/adb-center/releases/tag/v1.6.0
 ManifestType: locale
 ManifestVersion: 1.12.0

@@ -1,9 +1,9 @@
 ﻿# ============================================================
 #  ADB Center — контрольные суммы артефактов релиза
-#  Запуск: powershell -ExecutionPolicy Bypass -File build/checksums.ps1 -Version 1.5.0
+#  Запуск: powershell -ExecutionPolicy Bypass -File build/checksums.ps1 -Version 1.6.0
 # ============================================================
 param(
-  [string]$Version = "1.5.0"
+  [string]$Version = "1.6.0"
 )
 
 $ErrorActionPreference = 'Stop'

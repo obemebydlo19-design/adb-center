@@ -4,7 +4,7 @@
 #  скриптом build-shell.sh, входящим в архив.
 # ============================================================
 param(
-  [string]$Version = "1.5.0",
+  [string]$Version = "1.6.0",
   [string]$NodeLinuxTar = "",
   [string]$PlatformToolsLinuxZip = ""
 )
